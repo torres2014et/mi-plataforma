@@ -2,7 +2,7 @@
     <header class="mb-6">
         <h3 class="form-section-title">Información personal</h3>
         <p class="mt-2 text-sm text-zinc-500">
-            Actualiza tu nombre y correo electrónico asociado a la cuenta.
+            Actualiza tu nombre, correo, teléfono y dirección.
         </p>
     </header>
 
@@ -10,7 +10,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="space-y-5">
+    <form method="post" action="{{ route('profile.update') }}" class="space-y-5" data-una-vez>
         @csrf
         @method('patch')
 
@@ -18,7 +18,7 @@
             <label for="name" class="block text-sm font-semibold text-zinc-300 mb-1.5">Nombre completo</label>
             <input id="name" name="name" type="text"
                    value="{{ old('name', $user->name) }}"
-                   class="input" required autofocus autocomplete="name"
+                   class="input" required autocomplete="name"
                    placeholder="Tu nombre completo"/>
             <x-input-error class="mt-2 text-xs text-red-400" :messages="$errors->get('name')" />
         </div>
@@ -49,13 +49,39 @@
             @endif
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-5">
+            <div class="sm:col-span-2">
+                <label for="telefono" class="block text-sm font-semibold text-zinc-300 mb-1.5">
+                    Teléfono <span class="text-zinc-600 font-normal">(opcional)</span>
+                </label>
+                <input id="telefono" name="telefono" type="tel" inputmode="numeric"
+                       value="{{ old('telefono', $user->telefono) }}"
+                       class="input" autocomplete="tel-national" maxlength="14"
+                       placeholder="3101234567"/>
+                <x-input-error class="mt-2 text-xs text-red-400" :messages="$errors->get('telefono')" />
+            </div>
+            <div class="sm:col-span-3">
+                <label for="direccion" class="block text-sm font-semibold text-zinc-300 mb-1.5">
+                    Dirección <span class="text-zinc-600 font-normal">(opcional)</span>
+                </label>
+                <input id="direccion" name="direccion" type="text"
+                       value="{{ old('direccion', $user->direccion) }}"
+                       class="input" autocomplete="street-address" maxlength="255"
+                       placeholder="Calle 5 #4-20, Ubaté"/>
+                <x-input-error class="mt-2 text-xs text-red-400" :messages="$errors->get('direccion')" />
+                @role('cliente')
+                    <p class="text-xs text-zinc-600 mt-1.5">Se usará como dirección de entrega por defecto en el carrito.</p>
+                @endrole
+            </div>
+        </div>
+
         <div class="flex items-center gap-4 pt-2">
             <button type="submit" class="btn-primary">Guardar cambios</button>
 
             @if (session('status') === 'profile-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition
-                   x-init="setTimeout(() => show = false, 2000)"
-                   class="text-sm text-emerald-400 font-semibold flex items-center gap-1.5">
+                <p x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                   x-init="setTimeout(() => show = false, 3000)" role="status"
+                   class="flash-in text-sm text-emerald-400 font-semibold flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
