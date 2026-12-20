@@ -71,6 +71,15 @@
     60%  { opacity: 1; transform: scale(1.15); }
     100% { opacity: 1; transform: scale(1); }
 }
+/* Registro y carrito (2026-12-20, ronda 4). */
+@keyframes rowOut {
+    to { opacity: 0; transform: translateX(16px) scale(0.98); }
+}
+@keyframes pinDrop {
+    0%   { opacity: 0; transform: translateY(-28px); }
+    60%  { opacity: 1; transform: translateY(3px); }
+    100% { opacity: 1; transform: none; }
+}
 @keyframes vtOut { to   { opacity: 0; } }
 @keyframes vtIn  { from { opacity: 0; } }
 
@@ -491,6 +500,31 @@
        un desplazamiento propio, p. ej. md:-translate-y-3). */
     [data-reveal="fade"].is-visible { animation-name: vtIn; }
 
+    /* Sección que se despliega con altura real (sin saltos de layout):
+       el truco grid-template-rows 0fr → 1fr anima hasta la altura del
+       contenido sin medirla con JS. El hijo directo debe ser un solo
+       bloque; pon padding/borde en un nieto, no en el hijo. */
+    .collapse-rows {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 300ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease;
+    }
+    .collapse-rows > * { overflow: hidden; min-height: 0; }
+    .collapse-rows.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    /* Tarjeta de rol elegida en el registro: el emoji rebota. */
+    .role-pop { animation: starPop 360ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+
+    /* Fila del carrito que se elimina: sale antes de recargar. */
+    .row-out { animation: rowOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+
+    /* Pin del mapa de entrega: cae y rebota al fijarse. */
+    .pin-drop { animation: pinDrop 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+
     /* Números que cuentan hacia arriba (data-countup) */
     [data-countup] { font-variant-numeric: tabular-nums; }
 
@@ -505,6 +539,9 @@
             animation: vtIn 300ms ease-out both !important;
         }
         .intro-line, .intro-bar, .intro-draw { animation: none !important; }
+        .role-pop, .pin-drop { animation: none; }
+        .row-out { animation: vtOut 150ms ease forwards; }
+        .collapse-rows { transition: opacity 150ms ease; }
         .nav-progress.is-loading { transition: opacity 0.15s; }
     }
 

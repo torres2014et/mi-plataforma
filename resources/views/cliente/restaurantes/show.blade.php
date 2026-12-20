@@ -398,11 +398,11 @@
         const nombre = cont.dataset.rnombre || 'Restaurante';
 
         const map = L.map('rest-loc-map', { zoomControl: true, scrollWheelZoom: false, attributionControl: false });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            maxZoom: 19, subdomains: 'abcd'
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19, maxNativeZoom: 16
         }).addTo(map);
         L.control.attribution({ prefix: false })
-            .addAttribution('© <a href="https://www.openstreetmap.org/copyright" style="color:#aaa">OSM</a> © <a href="https://carto.com/" style="color:#aaa">CARTO</a>')
+            .addAttribution('Mapa © <a href="https://www.esri.com/" style="color:#aaa">Esri</a>')
             .addTo(map);
         map.setView([lat, lng], 16);
         setTimeout(function () { map.invalidateSize(); }, 60);

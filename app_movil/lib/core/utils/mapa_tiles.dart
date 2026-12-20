@@ -6,13 +6,15 @@ enum EstiloMapa { calles, satelite }
 
 /// Teselas de mapa **sin API key**, compartidas por todos los mapas de la app
 /// (web y Flutter usan las mismas, para que se vean igual):
-/// - **Calles**: CartoDB Voyager — claro, detallado y con nombres de calles.
+/// - **Calles**: Esri World Street Map — claro y con nombres de calles
+///   (antes CartoDB Voyager, que desde 2026 exige API key y devolvía
+///   teselas "API KEY REQUIRED").
 /// - **Satélite**: imágenes reales de Esri + una capa de vías/nombres encima
 ///   (así se ven los techos de las casas para marcar la dirección exacta).
 class MapaTiles {
   static const _ua = 'com.ubate.domicilios_ubate';
   static const _calles =
-      'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
   static const _satImg =
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   static const _satVias =
@@ -31,7 +33,7 @@ class MapaTiles {
     }
     return [
       TileLayer(
-          urlTemplate: _calles, userAgentPackageName: _ua, maxNativeZoom: 20),
+          urlTemplate: _calles, userAgentPackageName: _ua, maxNativeZoom: 19),
     ];
   }
 }

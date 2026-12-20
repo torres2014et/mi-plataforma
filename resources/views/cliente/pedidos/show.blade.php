@@ -380,14 +380,14 @@
 
     /* ── Mapa base ── */
     const map = L.map('client-map', { zoomControl: true, scrollWheelZoom: false, attributionControl: false });
-    const _calles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd' });
+    const _calles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19 });
     const _satImg = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20 });
     const _satVias = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20 });
     const _satelite = L.layerGroup([_satImg, _satVias]);
     _calles.addTo(map);
     L.control.layers({ 'Calles': _calles, 'Satélite': _satelite }, null, { position: 'topright', collapsed: false }).addTo(map);
     L.control.attribution({ prefix: false })
-        .addAttribution('© <a href="https://www.openstreetmap.org/copyright" style="color:#aaa">OSM</a> © <a href="https://carto.com/" style="color:#aaa">CARTO</a>')
+        .addAttribution('Mapa © <a href="https://www.esri.com/" style="color:#aaa">Esri</a>')
         .addTo(map);
     map.setView(UBATE, 14);
     // El mapa vive dentro de una card; forzar a Leaflet a recalcular su tamaño,

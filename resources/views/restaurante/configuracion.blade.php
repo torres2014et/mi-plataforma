@@ -243,9 +243,9 @@
     const inicio = tieneCoords ? [parseFloat(latI.value), parseFloat(lngI.value)] : UBATE;
 
     const map = L.map('rest-map', { zoomControl: true, scrollWheelZoom: false });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19, subdomains: 'abcd'
-    }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19, maxNativeZoom: 16
+        }).addTo(map);
     map.setView(inicio, 16);
     // El mapa vive dentro de la card del formulario; recalcular tamaño.
     setTimeout(function () { map.invalidateSize(); }, 60);

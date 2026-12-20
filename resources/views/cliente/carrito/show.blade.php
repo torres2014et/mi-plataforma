@@ -13,7 +13,8 @@
             </svg>
             <span class="font-bold text-white">Mi carrito</span>
             @if(count($items) > 0)
-                <span class="badge-orange">{{ collect($items)->sum('cantidad') }} productos</span>
+                @php $totalUnidades = collect($items)->sum('cantidad'); @endphp
+                <span class="badge-orange">{{ $totalUnidades }} {{ $totalUnidades === 1 ? 'producto' : 'productos' }}</span>
             @endif
         </div>
     </x-slot>
@@ -37,9 +38,9 @@
 
             @if(empty($items))
                 {{-- Estado vacío --}}
-                <div class="card p-16 text-center max-w-md mx-auto">
-                    <div class="w-20 h-20 bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-zinc-500">
+                <div class="intro card p-16 text-center max-w-md mx-auto" style="--rise:20px">
+                    <div class="intro-pop w-20 h-20 bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-5" style="--d:180ms">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-zinc-500 animate-float">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/>
                         </svg>
                     </div>
@@ -87,7 +88,7 @@
                                         @csrf @method('PATCH')
                                         <input type="hidden" name="cantidad" value="{{ $item['cantidad'] - 1 }}">
                                         <button type="submit"
-                                                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-colors">
+                                                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-90">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.5 12h-15"/>
                                             </svg>
@@ -100,7 +101,7 @@
                                         @csrf @method('PATCH')
                                         <input type="hidden" name="cantidad" value="{{ $item['cantidad'] + 1 }}">
                                         <button type="submit"
-                                                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-colors">
+                                                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-90">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/>
                                             </svg>
@@ -114,10 +115,11 @@
                                 </p>
 
                                 {{-- Eliminar --}}
-                                <form action="{{ route('cliente.carrito.eliminar', $item['producto_id']) }}" method="POST">
+                                <form action="{{ route('cliente.carrito.eliminar', $item['producto_id']) }}" method="POST" data-quitar-fila>
                                     @csrf @method('DELETE')
                                     <button type="submit"
-                                            class="w-8 h-8 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-500 flex items-center justify-center transition-colors shrink-0">
+                                            aria-label="Quitar {{ $item['nombre'] }} del carrito"
+                                            class="w-8 h-8 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-500 flex items-center justify-center transition-colors shrink-0 active:scale-90">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
@@ -175,7 +177,7 @@
                         {{-- Formulario checkout --}}
                         <div class="card p-5">
                             <h3 class="font-black text-white text-base mb-4">¿A dónde te llevamos?</h3>
-                            <form action="{{ route('cliente.carrito.checkout') }}" method="POST" class="space-y-4">
+                            <form action="{{ route('cliente.carrito.checkout') }}" method="POST" class="space-y-4" data-checkout>
                                 @csrf
                                 <div>
                                     <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">
@@ -224,7 +226,14 @@
                                               class="input resize-none">{{ old('notas') }}</textarea>
                                 </div>
                                 <button type="submit" class="btn-primary w-full justify-center py-3 flex-col gap-0.5">
-                                    <span class="flex items-center gap-2">
+                                    <span class="hidden items-center gap-2" data-enviando>
+                                        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                                        </svg>
+                                        Enviando pedido…
+                                    </span>
+                                    <span class="flex items-center gap-2" data-listo>
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                         </svg>
@@ -251,6 +260,49 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Quitar producto: la fila sale (~220ms) y luego se envía el formulario.
+    document.querySelectorAll('form[data-quitar-fila]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            const fila = form.closest('.card');
+            if (!fila || form.dataset.saliendo) return;
+            e.preventDefault();
+            form.dataset.saliendo = '1';
+            fila.classList.add('row-out');
+            setTimeout(() => form.submit(), reducir ? 150 : 220);
+        });
+    });
+
+    // Confirmar pedido: un solo envío y aviso de "enviando".
+    const checkout = document.querySelector('form[data-checkout]');
+    if (checkout) {
+        checkout.addEventListener('submit', (e) => {
+            if (checkout.dataset.enviando) { e.preventDefault(); return; }
+            checkout.dataset.enviando = '1';
+            const btn = checkout.querySelector('button[type=submit]');
+            btn.classList.add('opacity-80', 'cursor-wait');
+            btn.setAttribute('aria-busy', 'true');
+            btn.querySelector('[data-listo]').classList.add('hidden');
+            btn.querySelector('[data-listo]').classList.remove('flex');
+            btn.querySelector('[data-enviando]').classList.remove('hidden');
+            btn.querySelector('[data-enviando]').classList.add('flex');
+        });
+        // Volver con "atrás" (bfcache): dejar el botón usable otra vez.
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted) return;
+            delete checkout.dataset.enviando;
+            const btn = checkout.querySelector('button[type=submit]');
+            btn.classList.remove('opacity-80', 'cursor-wait');
+            btn.removeAttribute('aria-busy');
+            btn.querySelector('[data-listo]').classList.replace('hidden', 'flex');
+            btn.querySelector('[data-enviando]').classList.replace('flex', 'hidden');
+        });
+    }
+})();
+</script>
+<script>
+(function () {
     const el = document.getElementById('checkout-map');
     if (!el || typeof L === 'undefined') return;
 
@@ -259,7 +311,7 @@
 
     // Dos capas base: "Calles" (detallada y con nombres) y "Satélite" (fotos
     // reales: se ven los techos de las casas para marcar la tuya exacta).
-    const calles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd' });
+    const calles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19 });
     const satImg = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20 });
     const satVias = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20 });
     const satelite = L.layerGroup([satImg, satVias]);
@@ -269,7 +321,7 @@
     setTimeout(() => map.invalidateSize(), 80);
 
     const icon = L.divIcon({
-        html: `<div style="width:26px;height:26px;background:#F25C2E;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(242,92,46,.7)"></div>`,
+        html: `<div class="pin-drop"><div style="width:26px;height:26px;background:#F25C2E;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 10px rgba(242,92,46,.7)"></div></div>`,
         iconSize: [26, 26], iconAnchor: [13, 26], className: ''
     });
 
@@ -314,6 +366,7 @@
             marker.on('dragend', e => { const p = e.target.getLatLng(); setPoint([p.lat, p.lng], true, false); });
         } else {
             marker.setLatLng(ll);
+            marker.setIcon(icon); // vuelve a pintar el pin para repetir la caída
         }
         map.setView(ll, 17);
         latI.value = ll[0].toFixed(6);
