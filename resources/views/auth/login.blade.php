@@ -38,7 +38,7 @@
         </span>
     </div>
 
-    <x-auth-session-status class="mb-5 p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-sm" :status="session('status')" />
+    <x-auth-mensaje :texto="session('status')" class="mb-5" />
 
     <form method="POST" action="{{ route('login') }}" class="space-y-5" @submit="loading = true">
         @csrf
