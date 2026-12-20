@@ -35,13 +35,35 @@ Route::middleware(['auth', 'role.redirect'])->group(function () {
     // ── CLIENTE ──────────────────────────────────────────────
     Route::middleware('role:cliente')->prefix('cliente')->name('cliente.')->group(function () {
         Route::get('/dashboard', function () {
-            $totalRestaurantes = \App\Models\Restaurante::where('activo', true)->count();
-            $pedidoActivo = \App\Models\Pedido::where('cliente_id', auth()->id())
+            $activos = \App\Models\Restaurante::where('activo', true)
+                ->withAvg('calificaciones as promedio_estrellas', 'estrellas')
+                ->get();
+            $totalRestaurantes = $activos->count();
+            $activos->each(fn ($r) => $r->setAttribute('estado_horario', $r->estadoHorario()));
+            $abiertos = $activos->filter(fn ($r) => $r->estado_horario['abierto_ahora'])->values();
+
+            $pedidosEnCurso = \App\Models\Pedido::where('cliente_id', auth()->id())
                 ->whereNotIn('estado', ['entregado', 'cancelado'])
                 ->with('restaurante')
                 ->latest()
-                ->first();
-            return view('cliente.dashboard', compact('totalRestaurantes', 'pedidoActivo'));
+                ->get();
+            $pedidoActivo = $pedidosEnCurso->first();
+
+            // "Volver a pedir": restaurantes de sus últimos pedidos entregados (sin repetir).
+            $repetir = \App\Models\Pedido::where('cliente_id', auth()->id())
+                ->where('estado', 'entregado')
+                ->with('restaurante')
+                ->latest()->limit(20)->get()
+                ->pluck('restaurante')->filter(fn ($r) => $r && $r->activo)
+                ->unique('id')->take(3)->values();
+
+            // Sugeridos: abiertos ahora; si no hay ninguno abierto, los mejor calificados.
+            $sugeridos = ($abiertos->isNotEmpty() ? $abiertos : $activos->sortByDesc('promedio_estrellas'))
+                ->take(6)->values();
+
+            return view('cliente.dashboard', compact(
+                'totalRestaurantes', 'pedidoActivo', 'pedidosEnCurso', 'abiertos', 'repetir', 'sugeridos'
+            ));
         })->name('dashboard');
         Route::get('/restaurantes', [RestauranteController::class, 'index'])->name('restaurantes.index');
         Route::get('/restaurantes/{restaurante}', [RestauranteController::class, 'show'])->name('restaurantes.show');
