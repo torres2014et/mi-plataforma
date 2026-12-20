@@ -27,8 +27,8 @@
             @endif
 
             @if($productos->isEmpty())
-                <div class="card p-16 text-center">
-                    <div class="w-20 h-20 bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                <div class="intro card p-16 text-center" style="--rise:20px">
+                    <div class="intro-pop w-20 h-20 bg-brand-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-brand-400">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
@@ -56,12 +56,12 @@
                                 </div>
                                 <div class="card overflow-hidden divide-y divide-white/[0.06]">
                                     @foreach($items as $producto)
-                                        <div class="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors group">
+                                        <div data-fila class="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors group">
                                             {{-- Thumbnail --}}
                                             <div class="w-14 h-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0 flex items-center justify-center">
                                                 @if($producto->imagen)
                                                     <img src="{{ $producto->fotoUrl() }}"
-                                                         alt="{{ $producto->nombre }}" class="w-full h-full object-cover">
+                                                         alt="{{ $producto->nombre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                                 @else
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-zinc-600">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
@@ -88,7 +88,7 @@
                                                     ${{ number_format($producto->precio, 0, ',', '.') }}
                                                 </span>
 
-                                                <form action="{{ route('restaurante.productos.toggle', $producto) }}" method="POST">
+                                                <form action="{{ route('restaurante.productos.toggle', $producto) }}" method="POST" data-una-vez>
                                                     @csrf @method('PATCH')
                                                     <button type="submit"
                                                             class="text-xs px-3 py-1.5 rounded-lg font-semibold border transition-all duration-150 active:scale-95
@@ -108,7 +108,7 @@
                                                 </a>
 
                                                 <form action="{{ route('restaurante.productos.destroy', $producto) }}" method="POST"
-                                                      x-data x-on:submit.prevent="if(confirm('¿Eliminar «{{ $producto->nombre }}»?')) $el.submit()">
+                                                      x-data x-on:submit.prevent="if(confirm('¿Eliminar «{{ $producto->nombre }}»?')) { const fila = $el.closest('[data-fila]'); fila?.classList.add('row-out'); setTimeout(() => $el.submit(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 220); }">
                                                     @csrf @method('DELETE')
                                                     <button type="submit" class="btn-danger text-xs px-3 py-1.5">
                                                         Eliminar

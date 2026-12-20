@@ -86,6 +86,7 @@
     100% { transform: scale(1.9); opacity: 0; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes barGrow { from { transform: scaleY(0); } }
 @keyframes vtOut { to   { opacity: 0; } }
 @keyframes vtIn  { from { opacity: 0; } }
 
@@ -538,6 +539,12 @@
         transform-origin: left;
         animation: introBar 360ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
     }
+    /* Barra vertical de una gráfica: crece desde abajo (retraso con --d). */
+    .bar-grow {
+        transform-origin: bottom;
+        animation: barGrow 520ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+
     /* Paso actual mientras el pedido sigue en curso: anillo que respira. */
     .step-live { position: relative; }
     .step-live::after {
@@ -594,7 +601,7 @@
             animation: vtIn 300ms ease-out both !important;
         }
         .intro-line, .intro-bar, .intro-draw { animation: none !important; }
-        .role-pop, .pin-drop, .step-fill { animation: none; }
+        .role-pop, .pin-drop, .step-fill, .bar-grow { animation: none; }
         .step-live::after { animation: none; opacity: 0; }
         .modal-anim:not(.hidden) > * { animation: vtIn 150ms ease-out both; }
         .row-out { animation: vtOut 150ms ease forwards; }

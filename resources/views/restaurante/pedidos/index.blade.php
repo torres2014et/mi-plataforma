@@ -49,7 +49,19 @@
                 </p>
 
                 @forelse($pedidosActivos as $pedido)
-                    <div class="card p-5 mb-3" x-data="{ abierto: true }">
+                    @php
+                        $esNuevo   = $pedido->estado === 'pendiente';
+                        $pasosRest = ['pendiente' => 'Recibido', 'confirmado' => 'Confirmado', 'en_preparacion' => 'Preparación', 'en_camino' => 'En camino'];
+                        $posRest   = array_search($pedido->estado, array_keys($pasosRest));
+                    @endphp
+                    <div @class([
+                            'card p-5 mb-3 relative overflow-hidden',
+                            '!border-brand-500/40 shadow-brand-xs' => $esNuevo,
+                         ]) x-data="{ abierto: true }">
+                        @if($esNuevo)
+                            {{-- Acento lateral: pedido nuevo que espera confirmación --}}
+                            <span class="absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-brand-500" aria-hidden="true"></span>
+                        @endif
 
                         {{-- Fila superior --}}
                         <div class="flex items-start justify-between gap-4">
@@ -57,6 +69,15 @@
                                 <div class="flex items-center gap-2.5 flex-wrap mb-1">
                                     <span class="font-black text-white">Pedido #{{ $pedido->id }}</span>
                                     <span class="{{ $pedido->estadoBadgeClass() }}">{{ $pedido->estadoLabel() }}</span>
+                                    @if($esNuevo)
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-brand-400">
+                                            <span class="relative flex h-2 w-2">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                                                <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                                            </span>
+                                            Nuevo
+                                        </span>
+                                    @endif
                                 </div>
                                 <p class="text-zinc-400 text-sm font-semibold">{{ $pedido->cliente->name }}</p>
                                 <p class="text-zinc-500 text-xs mt-0.5">{{ $pedido->created_at->diffForHumans() }}</p>
@@ -72,9 +93,39 @@
                                 <p class="font-black text-2xl text-white">
                                     ${{ number_format($pedido->total, 0, ',', '.') }}
                                 </p>
-                                <p class="text-zinc-500 text-xs">{{ $pedido->items->count() }} productos</p>
+                                <p class="text-zinc-500 text-xs">{{ $pedido->items->count() }} {{ $pedido->items->count() === 1 ? 'producto' : 'productos' }}</p>
                             </div>
                         </div>
+
+                        {{-- Progreso del pedido --}}
+                        @if($posRest !== false)
+                            <div class="flex items-center mt-4" role="list" aria-label="Progreso del pedido">
+                                @foreach(array_values($pasosRest) as $i => $nombrePaso)
+                                    <div class="flex items-center gap-1.5 shrink-0" role="listitem"
+                                         @if($i === $posRest) aria-current="step" @endif>
+                                        <span @class([
+                                            'w-2.5 h-2.5 rounded-full',
+                                            'bg-brand-500 step-live' => $i === $posRest,
+                                            'bg-brand-700' => $i < $posRest,
+                                            'bg-zinc-700'  => $i > $posRest,
+                                        ])></span>
+                                        <span @class([
+                                            'text-[11px] font-bold hidden sm:inline',
+                                            'text-brand-400' => $i === $posRest,
+                                            'text-zinc-500'  => $i < $posRest,
+                                            'text-zinc-600'  => $i > $posRest,
+                                        ])>{{ $nombrePaso }}</span>
+                                    </div>
+                                    @if(!$loop->last)
+                                        <div class="flex-1 h-0.5 mx-2 bg-zinc-800 rounded-full overflow-hidden min-w-4">
+                                            @if($i < $posRest)
+                                                <div class="step-fill h-full bg-brand-700" style="--d: {{ 80 + $i * 70 }}ms"></div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
 
                         {{-- Items expandibles --}}
                         <div class="mt-4">
@@ -142,7 +193,7 @@
                                         </p>
                                     @elseif($domiciliariosDisponibles->isNotEmpty())
                                         <form action="{{ route('restaurante.pedidos.asignar', $pedido) }}" method="POST"
-                                              class="flex items-center gap-2 flex-wrap">
+                                              class="flex items-center gap-2 flex-wrap" data-una-vez>
                                             @csrf @method('PATCH')
                                             <select name="domiciliario_id" class="input text-sm py-2 flex-1 min-w-40">
                                                 <option value="">Seleccionar domiciliario…</option>
@@ -164,7 +215,8 @@
                                 <div class="flex gap-2 flex-wrap">
                                     @foreach($transiciones as $nuevoEstado)
                                         @if($nuevoEstado === 'en_camino') @continue @endif
-                                        <form action="{{ route('restaurante.pedidos.updateEstado', $pedido) }}" method="POST">
+                                        <form action="{{ route('restaurante.pedidos.updateEstado', $pedido) }}" method="POST" data-una-vez
+                                              @if($nuevoEstado === 'cancelado') onsubmit="return confirm('¿Cancelar el pedido #{{ $pedido->id }}? El cliente recibirá un aviso.')" @endif>
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="estado" value="{{ $nuevoEstado }}">
                                             <button type="submit"

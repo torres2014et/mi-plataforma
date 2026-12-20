@@ -20,7 +20,7 @@
 
             <form action="{{ route('restaurante.configuracion.update') }}" method="POST"
                   enctype="multipart/form-data" class="space-y-6"
-                  x-data="{ preview: null }">
+                  x-data="{ preview: null }" data-una-vez>
                 @csrf @method('PUT')
 
                 {{-- ── DATOS DEL LOCAL ────────────────────────────── --}}
@@ -33,7 +33,7 @@
                         <div class="flex items-center gap-4">
                             <div class="w-24 h-24 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 border border-white/10 flex items-center justify-center shrink-0">
                                 <template x-if="preview">
-                                    <img :src="preview" class="w-full h-full object-cover">
+                                    <img :src="preview" class="intro-pop w-full h-full object-cover" style="--from-scale:.9" alt="Vista previa">
                                 </template>
                                 <template x-if="!preview">
                                     @if($restaurante->imagen)
@@ -203,7 +203,7 @@
                                 </div>
 
                                 {{-- Cerrado label --}}
-                                <span class="text-xs font-semibold text-zinc-500 shrink-0 w-14 text-right" x-show="!abierto">Cerrado</span>
+                                <span class="text-xs font-semibold text-zinc-500 shrink-0 w-14 text-right" x-show="!abierto" x-transition.opacity.duration.150ms>Cerrado</span>
                             </div>
                         @endforeach
                     </div>

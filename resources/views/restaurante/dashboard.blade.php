@@ -76,9 +76,9 @@
                                 <span class="text-[10px] font-bold {{ $dia['ingresos'] > 0 ? 'text-zinc-300' : 'text-zinc-700' }}">
                                     ${{ number_format($dia['ingresos'] / 1000, 0) }}k
                                 </span>
-                                <div class="w-full rounded-t-lg transition-all duration-300
-                                            {{ $dia['esHoy'] ? 'bg-gradient-to-t from-brand-600 to-brand-400' : 'bg-zinc-700 group-hover:bg-zinc-600' }}"
-                                     style="height: {{ max(4, ($dia['ingresos'] / $maxIng) * 100) }}%"
+                                <div class="bar-grow w-full rounded-t-lg transition-colors duration-200
+                                            {{ $dia['esHoy'] ? 'bg-gradient-to-t from-brand-600 to-brand-400 shadow-brand-xs' : 'bg-zinc-700 group-hover:bg-zinc-600' }}"
+                                     style="height: {{ max(4, ($dia['ingresos'] / $maxIng) * 100) }}%; --d: {{ 150 + $loop->index * 45 }}ms"
                                      title="{{ $dia['pedidos'] }} pedidos · ${{ number_format($dia['ingresos'], 0, ',', '.') }}">
                                 </div>
                                 <span class="text-[11px] font-bold {{ $dia['esHoy'] ? 'text-brand-400' : 'text-zinc-500' }}">{{ $dia['label'] }}</span>
@@ -113,8 +113,8 @@
                                         <span class="text-xs text-zinc-500 shrink-0">{{ $p->unidades }} uds · <span class="text-zinc-300 font-semibold">${{ number_format($p->ingresos, 0, ',', '.') }}</span></span>
                                     </div>
                                     <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                                        <div class="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400"
-                                             style="width: {{ max(6, ($p->unidades / $maxUnid) * 100) }}%"></div>
+                                        <div class="intro-bar h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400"
+                                             style="width: {{ max(6, ($p->unidades / $maxUnid) * 100) }}%; --d: {{ 250 + $i * 70 }}ms"></div>
                                     </div>
                                 </div>
                             @endforeach
@@ -143,7 +143,7 @@
                             </p>
                         </div>
                         <span class="{{ $pedido->estadoBadgeClass() }}">{{ $pedido->estadoLabel() }}</span>
-                        <span class="font-bold text-zinc-200 text-sm shrink-0 w-20 text-right">${{ number_format($pedido->total, 0, ',', '.') }}</span>
+                        <span class="font-bold text-zinc-200 text-sm shrink-0 w-20 text-right tabular-nums">${{ number_format($pedido->total, 0, ',', '.') }}</span>
                     </a>
                 @empty
                     <div class="flex flex-col items-center justify-center py-16 text-center px-6">

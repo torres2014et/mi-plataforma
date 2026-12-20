@@ -20,7 +20,7 @@
             <div class="form-section">
                 <form action="{{ route('restaurante.productos.update', $producto) }}" method="POST"
                       enctype="multipart/form-data" class="space-y-5"
-                      x-data="{ preview: null }">
+                      x-data="{ preview: null }" data-una-vez>
                     @csrf @method('PUT')
 
                     {{-- Imagen --}}
@@ -29,7 +29,7 @@
                         <div class="flex items-center gap-4">
                             <div class="w-24 h-24 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 border border-white/10 flex items-center justify-center shrink-0">
                                 <template x-if="preview">
-                                    <img :src="preview" class="w-full h-full object-cover">
+                                    <img :src="preview" class="intro-pop w-full h-full object-cover" style="--from-scale:.9" alt="Vista previa">
                                 </template>
                                 <template x-if="!preview">
                                     @if($producto->imagen)
