@@ -18,16 +18,17 @@
     <div class="pb-24" x-data="carritoMenu()">
 
         <style>
-            @keyframes menuReveal   { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
             @keyframes menuKenburns { from { transform: scale(1.03); } to { transform: scale(1.13); } }
             @keyframes menuPop      { 0%{transform:scale(1)} 40%{transform:scale(1.45)} 100%{transform:scale(1)} }
             @keyframes menuFloatUp  { 0%{opacity:0;transform:translateY(4px) scale(.7)} 25%{opacity:1} 100%{opacity:0;transform:translateY(-46px) scale(1.15)} }
-            .menu-reveal   { opacity:0; animation: menuReveal .55s cubic-bezier(.22,1,.36,1) forwards; }
             .menu-kenburns { animation: menuKenburns 18s ease-out forwards; transform-origin: center; }
             .menu-pop      { animation: menuPop .45s ease-out; }
             .menu-floatup  { animation: menuFloatUp 1s ease-out forwards; }
             .menu-card     { transition: transform .18s ease, box-shadow .25s ease, border-color .25s ease; }
             .menu-card:active { transform: scale(.985); }
+            @media (prefers-reduced-motion: reduce) {
+                .menu-kenburns, .menu-pop, .menu-floatup { animation: none !important; }
+            }
         </style>
 
         {{-- ── Banner del restaurante ────────────────────────── --}}
@@ -42,10 +43,10 @@
                     </svg>
                 </div>
             @endif
-            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
-            <div class="absolute bottom-0 left-0 right-0 p-6 max-w-6xl mx-auto">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
                 <div class="flex items-end gap-4">
-                    <div class="w-16 h-16 bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-white shrink-0 flex items-center justify-center">
+                    <div class="intro-pop w-16 h-16 bg-white rounded-2xl overflow-hidden shadow-lg border-2 border-white shrink-0 flex items-center justify-center" style="--d:80ms">
                         @if($restaurante->imagen)
                             <img src="{{ $restaurante->fotoUrl() }}" alt="" class="w-full h-full object-cover">
                         @else
@@ -54,8 +55,13 @@
                             </svg>
                         @endif
                     </div>
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-white">{{ $restaurante->nombre }}</h1>
+                    @php
+                        $estadoH  = $restaurante->estadoHorario();
+                        $tEntrega = (int) ($restaurante->tiempo_entrega_min ?? 0);
+                        $tiempoTxt = $tEntrega > 0 ? max(5, $tEntrega - 5) . '–' . ($tEntrega + 5) . ' min' : '25–35 min';
+                    @endphp
+                    <div class="intro min-w-0" style="--d:160ms; --rise:12px">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">{{ $restaurante->nombre }}</h1>
                         <div class="flex items-center gap-4 mt-1 flex-wrap">
                             @if($promedio)
                                 <span class="flex items-center gap-1.5 text-white/80 text-sm">
@@ -65,7 +71,26 @@
                                     {{ number_format($promedio, 1) }} · {{ $totalCal }} {{ $totalCal === 1 ? 'reseña' : 'reseñas' }}
                                 </span>
                             @endif
-                            <span class="text-white/60 text-sm">25–35 min</span>
+                            <span class="text-white/70 text-sm flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {{ $tiempoTxt }}
+                            </span>
+                            <span class="text-sm font-semibold {{ $restaurante->costo_domicilio > 0 ? 'text-white/70' : 'text-emerald-400' }}">
+                                {{ $restaurante->costo_domicilio > 0 ? 'Domicilio $' . number_format($restaurante->costo_domicilio, 0, ',', '.') : 'Domicilio gratis' }}
+                            </span>
+                            @if($estadoH['horario_registrado'])
+                                @if($estadoH['abierto_ahora'])
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 backdrop-blur">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        Abierto{{ $estadoH['cierra_a_las'] ? ' · cierra ' . $estadoH['cierra_a_las'] : '' }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-black/40 text-zinc-300 border border-white/15 backdrop-blur">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+                                        Cerrado ahora · hoy {{ $estadoH['horario_hoy'] }}
+                                    </span>
+                                @endif
+                            @endif
                             @if($restaurante->direccion)
                                 <span class="text-white/60 text-sm hidden sm:flex items-center gap-1">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5">
@@ -88,35 +113,6 @@
                 <p class="text-zinc-500 text-sm mb-6">{{ $restaurante->descripcion }}</p>
             @endif
 
-            {{-- Ubicación del restaurante --}}
-            @php
-                $rLat = $restaurante->lat ?? 5.3085900;
-                $rLng = $restaurante->lng ?? -73.8143000;
-            @endphp
-            <div class="card overflow-hidden mb-8"
-                 data-rlat="{{ $rLat }}" data-rlng="{{ $rLng }}"
-                 data-rnombre="{{ $restaurante->nombre }}">
-                <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center gap-2.5">
-                    <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
-                    </svg>
-                    <span class="text-sm font-bold text-white">Ubicación del restaurante</span>
-                </div>
-                <div class="relative" style="height:220px">
-                    <div id="rest-loc-map" style="height:100%;width:100%;background:#18181b"></div>
-                </div>
-                @if($restaurante->direccion)
-                    <div class="px-5 py-3 border-t border-white/[0.06] flex items-start gap-2">
-                        <svg class="w-4 h-4 text-brand-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
-                        </svg>
-                        <p class="text-zinc-300 text-sm">{{ $restaurante->direccion }}</p>
-                    </div>
-                @endif
-            </div>
-
             @if($productos->isEmpty())
                 <div class="card p-12 text-center">
                     <div class="w-16 h-16 bg-gradient-to-br from-zinc-800 to-zinc-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -128,14 +124,31 @@
                     <p class="text-zinc-500 text-sm mt-1">Este restaurante aún no ha publicado sus productos.</p>
                 </div>
             @else
+                @php $totalProductos = $productos->flatten()->count(); @endphp
+                @if($totalProductos > 6)
+                    {{-- Buscar dentro del menú --}}
+                    <div class="relative mb-4">
+                        <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                        </svg>
+                        <input type="search" x-model.debounce.120ms="q" placeholder="Buscar en el menú de {{ $restaurante->nombre }}"
+                               aria-label="Buscar en el menú" class="input pl-10 pr-10 py-2.5 text-sm w-full">
+                        <button type="button" x-show="q" x-cloak @click="q = ''" aria-label="Limpiar búsqueda"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                @endif
+
                 @if($productos->count() > 1)
                     {{-- Barra de categorías sticky (con scroll-spy) --}}
                     <div x-data="catNav()"
                          class="sticky top-32 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-6
                                 bg-zinc-950/90 backdrop-blur-md border-b border-white/[0.07]">
-                        <div class="flex gap-2 overflow-x-auto scrollbar-hide py-3">
+                        <div class="flex gap-2 overflow-x-auto scrollbar-hide py-3" x-ref="chips">
                             @foreach($productos as $categoria => $items)
-                                <button type="button" @click="ir('cat-{{ $loop->index }}')"
+                                <button type="button" @click="ir('cat-{{ $loop->index }}')" data-chip="cat-{{ $loop->index }}"
+                                        x-show="hayEn(@js($items->map(fn ($p) => $p->nombre . ' ' . $p->descripcion)->all()))"
                                         :class="activa === 'cat-{{ $loop->index }}'
                                                 ? 'bg-brand-500 text-white shadow-brand-sm'
                                                 : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'"
@@ -147,21 +160,28 @@
                     </div>
                 @endif
 
+                <div x-show="q && !hayEn(@js($productos->flatten()->map(fn ($p) => $p->nombre . ' ' . $p->descripcion)->all()))" x-cloak
+                     class="card p-10 text-center mb-6">
+                    <p class="text-3xl mb-2">🔍</p>
+                    <p class="font-semibold text-zinc-300">Nada coincide con «<span x-text="q"></span>»</p>
+                    <button type="button" @click="q = ''" class="text-brand-400 hover:text-brand-300 text-sm font-semibold mt-2">Ver todo el menú</button>
+                </div>
+
                 <div class="space-y-8">
-                    @php $idx = 0; @endphp
                     @foreach($productos as $categoria => $items)
-                        <div id="cat-{{ $loop->index }}" data-cat class="scroll-mt-36">
-                            <div class="menu-reveal flex items-center gap-3 mb-4 pb-2 border-b border-white/10">
+                        <div id="cat-{{ $loop->index }}" data-cat class="scroll-mt-36"
+                             x-show="hayEn(@js($items->map(fn ($p) => $p->nombre . ' ' . $p->descripcion)->all()))">
+                            <div class="flex items-center gap-3 mb-4 pb-2 border-b border-white/10" data-reveal="fade">
                                 <h3 class="font-extrabold text-zinc-100 text-lg">{{ $categoria ?: 'Otros' }}</h3>
                                 <span class="text-xs font-semibold text-zinc-500 bg-zinc-800 px-2 py-0.5 rounded-full">{{ count($items) }}</span>
                             </div>
                             <div class="space-y-3">
                                 @foreach($items as $producto)
-                                    @php $delay = min($idx * 55, 450); $idx++; @endphp
-                                    <div class="card-interactive menu-card menu-reveal p-4 flex items-center gap-4 hover:-translate-y-0.5 group relative cursor-pointer"
+                                    <div class="card-interactive menu-card p-4 flex items-center gap-4 hover:-translate-y-0.5 group relative cursor-pointer"
+                                         data-reveal data-reveal-delay="{{ [0, 40, 75, 105, 130, 150][min($loop->index, 5)] }}"
+                                         x-show="coincide(@js($producto->nombre . ' ' . $producto->descripcion))"
                                          @click="abrirSheet({ id: {{ $producto->id }}, nombre: {{ json_encode($producto->nombre) }}, precio: {{ $producto->precio }}, descripcion: {{ json_encode($producto->descripcion ?? '') }}, imagen: {{ json_encode($producto->fotoUrl() ?? '') }} })"
-                                         :class="justAdded === {{ $producto->id }} ? 'ring-2 ring-brand-500/60 shadow-brand' : ''"
-                                         style="animation-delay: {{ $delay }}ms">
+                                         :class="justAdded === {{ $producto->id }} ? 'ring-2 ring-brand-500/60 shadow-brand' : ''">
                                         <div class="w-20 h-20 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 shrink-0 flex items-center justify-center">
                                             @if($producto->imagen)
                                                 <img src="{{ $producto->fotoUrl() }}"
@@ -217,6 +237,82 @@
                 </div>
             @endif
 
+            {{-- Ubicación del restaurante --}}
+            @php
+                $rLat = $restaurante->lat ?? 5.3085900;
+                $rLng = $restaurante->lng ?? -73.8143000;
+            @endphp
+            <div class="card overflow-hidden mt-10" data-reveal="fade"
+                 data-rlat="{{ $rLat }}" data-rlng="{{ $rLng }}"
+                 data-rnombre="{{ $restaurante->nombre }}">
+                <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                    </svg>
+                    <span class="text-sm font-bold text-white">Ubicación del restaurante</span>
+                </div>
+                <div class="relative" style="height:220px">
+                    <div id="rest-loc-map" style="height:100%;width:100%;background:#18181b"></div>
+                </div>
+                @if($restaurante->direccion)
+                    <div class="px-5 py-3 border-t border-white/[0.06] flex items-start gap-2">
+                        <svg class="w-4 h-4 text-brand-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                        </svg>
+                        <p class="text-zinc-300 text-sm">{{ $restaurante->direccion }}</p>
+                    </div>
+                @endif
+            </div>
+
+            {{-- ── Reseñas ─────────────────────────────────────────── --}}
+            @if($calificaciones->isNotEmpty())
+                <div class="mt-10">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-xs font-black text-zinc-500 uppercase tracking-widest">Reseñas</span>
+                        <div class="flex-1 h-px bg-white/8"></div>
+                        @if($promedio)
+                            <div class="flex items-center gap-1.5">
+                                <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-400">
+                                    <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/>
+                                </svg>
+                                <span class="font-black text-white text-sm">{{ number_format($promedio, 1) }}</span>
+                                <span class="text-zinc-500 text-xs">/5 · {{ $totalCal }} {{ $totalCal === 1 ? 'reseña' : 'reseñas' }}</span>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="space-y-3">
+                        @foreach($calificaciones as $cal)
+                            <div class="card p-4" data-reveal data-reveal-delay="{{ [0, 50, 90, 120, 140][$loop->index] ?? 140 }}">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-600 to-orange-500 flex items-center justify-center text-white font-black text-xs shrink-0">
+                                            {{ mb_strtoupper(mb_substr($cal->cliente->name ?? '?', 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <p class="text-zinc-200 text-sm font-bold">{{ $cal->cliente->name ?? 'Cliente' }}</p>
+                                            <p class="text-zinc-600 text-xs">{{ $cal->created_at->diffForHumans() }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-0.5 shrink-0">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <svg class="w-3.5 h-3.5 {{ $i <= $cal->estrellas ? 'text-amber-400' : 'text-zinc-700' }}"
+                                                 viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/>
+                                            </svg>
+                                        @endfor
+                                    </div>
+                                </div>
+                                @if($cal->comentario)
+                                    <p class="text-zinc-400 text-sm mt-2.5 leading-relaxed pl-10">"{{ $cal->comentario }}"</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
         </div>
 
         {{-- ── Barra flotante del carrito ────────────────────── --}}
@@ -243,7 +339,8 @@
         </div>
 
         {{-- ── Hoja de detalle del producto ─────────────────── --}}
-        <div x-show="sheet" x-cloak class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" style="display:none">
+        <div x-show="sheet" x-cloak class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" style="display:none"
+             @keydown.escape.window="sheet && cerrarSheet()" role="dialog" aria-modal="true">
             {{-- Fondo --}}
             <div class="absolute inset-0 bg-black/70" @click="cerrarSheet()"
                  x-show="sheet"
@@ -263,7 +360,7 @@
                 {{-- Imagen --}}
                 <div class="relative h-48 bg-gradient-to-br from-zinc-800 to-zinc-700">
                     <template x-if="sheet && sheet.imagen">
-                        <img :src="sheet.imagen" alt="" class="w-full h-full object-cover">
+                        <img :src="sheet.imagen" alt="" class="w-full h-full object-cover intro-fade" style="--dur:300ms">
                     </template>
                     <template x-if="sheet && !sheet.imagen">
                         <div class="w-full h-full flex items-center justify-center">
@@ -276,7 +373,7 @@
                     {{-- Asa --}}
                     <div class="absolute top-3 left-1/2 -translate-x-1/2 w-10 h-1.5 rounded-full bg-white/50"></div>
                     {{-- Cerrar --}}
-                    <button @click="cerrarSheet()"
+                    <button @click="cerrarSheet()" aria-label="Cerrar"
                             class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/40 backdrop-blur flex items-center justify-center text-white hover:bg-black/60 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
@@ -317,6 +414,7 @@
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
              class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+             @keydown.escape.window="conflicto = false" role="dialog" aria-modal="true"
              style="display: none;">
             <div class="card p-6 max-w-sm w-full space-y-4"
                  x-transition:enter="transition ease-out duration-200"
@@ -334,53 +432,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- ── Reseñas ─────────────────────────────────────────── --}}
-        @if($calificaciones->isNotEmpty())
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-                <div class="flex items-center gap-3 mb-4">
-                    <span class="text-xs font-black text-zinc-500 uppercase tracking-widest">Reseñas</span>
-                    <div class="flex-1 h-px bg-white/8"></div>
-                    @if($promedio)
-                        <div class="flex items-center gap-1.5">
-                            <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-400">
-                                <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/>
-                            </svg>
-                            <span class="font-black text-white text-sm">{{ number_format($promedio, 1) }}</span>
-                            <span class="text-zinc-500 text-xs">/5 · {{ $totalCal }} {{ $totalCal === 1 ? 'reseña' : 'reseñas' }}</span>
-                        </div>
-                    @endif
-                </div>
-                <div class="space-y-3">
-                    @foreach($calificaciones as $cal)
-                        <div class="card p-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-600 to-orange-500 flex items-center justify-center text-white font-black text-xs shrink-0">
-                                        {{ strtoupper(substr($cal->cliente->name, 0, 1)) }}
-                                    </div>
-                                    <div>
-                                        <p class="text-zinc-200 text-sm font-bold">{{ $cal->cliente->name }}</p>
-                                        <p class="text-zinc-600 text-xs">{{ $cal->created_at->diffForHumans() }}</p>
-                                    </div>
-                                </div>
-                                <div class="flex gap-0.5 shrink-0">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <svg class="w-3.5 h-3.5 {{ $i <= $cal->estrellas ? 'text-amber-400' : 'text-zinc-700' }}"
-                                             viewBox="0 0 24 24" fill="currentColor">
-                                            <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/>
-                                        </svg>
-                                    @endfor
-                                </div>
-                            </div>
-                            @if($cal->comentario)
-                                <p class="text-zinc-400 text-sm mt-2.5 leading-relaxed pl-10">"{{ $cal->comentario }}"</p>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
 
     </div>
 
@@ -430,6 +481,16 @@
                 }, { rootMargin: '-150px 0px -60% 0px', threshold: 0 });
 
                 secciones.forEach(s => obs.observe(s));
+                this.$watch('activa', (id) => this.enfocarChip(id));
+            },
+            // Mantiene visible la categoría activa en la barra (móvil: la barra se desplaza sola).
+            enfocarChip(id) {
+                const cont = this.$refs.chips;
+                const chip = cont && cont.querySelector(`[data-chip="${id}"]`);
+                if (!chip) return;
+                const left = chip.offsetLeft - cont.clientWidth / 2 + chip.clientWidth / 2;
+                const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+                cont.scrollTo({ left: Math.max(0, left), behavior: suave ? 'smooth' : 'auto' });
             },
             ir(id) {
                 const el = document.getElementById(id);
@@ -453,6 +514,19 @@
             pendingArgs: null,
             sheet: null,
             sheetQty: 1,
+            q: '',
+
+            // Búsqueda sin tildes ni mayúsculas ("pina" encuentra "Piña").
+            norm(t) {
+                return (t || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            },
+            coincide(texto) {
+                const q = this.norm(this.q).trim();
+                return !q || this.norm(texto).includes(q);
+            },
+            hayEn(textos) {
+                return textos.some((t) => this.coincide(t));
+            },
 
             fmt(n) {
                 return new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(n || 0);
