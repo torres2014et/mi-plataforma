@@ -39,7 +39,7 @@
             @endif
 
             {{-- Toast tiempo real --}}
-            <div id="rt-toast" class="hidden px-4 py-3 rounded-xl bg-brand-500/20 border border-brand-500/40 text-brand-300 text-sm font-semibold flex items-center gap-2">
+            <div id="rt-toast" class="hidden flash-in px-4 py-3 rounded-xl bg-brand-500/20 border border-brand-500/40 text-brand-300 text-sm font-semibold flex items-center gap-2">
                 <svg class="w-4 h-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -66,19 +66,28 @@
                     <div class="flex items-center">
                         @foreach($estadosOrden as $i => $estado)
                             @php
-                                $pasado  = $posActual !== false && $i <= $posActual;
-                                $actual  = $posActual !== false && $i === $posActual;
+                                $pasado    = $posActual !== false && $i <= $posActual;
+                                $actual    = $posActual !== false && $i === $posActual;
+                                $terminado = $actual && $estado === 'entregado';
+                                // La línea se llena tramo a tramo hasta el paso actual;
+                                // el círculo actual aparece cuando la línea llega a él.
+                                $llegada   = 100 + $i * 90;
                             @endphp
 
                             {{-- Círculo del paso --}}
                             <div class="flex flex-col items-center flex-shrink-0">
                                 <div @class([
                                     'w-8 h-8 rounded-full flex items-center justify-center transition-all',
-                                    'bg-brand-500 shadow-brand-sm'  => $actual,
+                                    'bg-emerald-500 shadow-[0_4px_20px_rgba(16,185,129,0.35)] intro-pop' => $terminado,
+                                    'bg-brand-500 shadow-brand-sm step-live intro-pop' => $actual && !$terminado,
                                     'bg-brand-800/60 border border-brand-700' => $pasado && !$actual,
                                     'bg-zinc-800 border border-zinc-700' => !$pasado,
-                                ])>
-                                    @if($actual)
+                                ]) @if($actual) style="--d: {{ $llegada }}ms" @endif>
+                                    @if($terminado)
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    @elseif($actual)
                                         <div class="w-3 h-3 bg-white rounded-full"></div>
                                     @elseif($pasado)
                                         <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +99,8 @@
                                 </div>
                                 <span @class([
                                     'text-[10px] font-bold mt-1.5 text-center w-16',
-                                    'text-brand-400' => $actual,
+                                    'text-emerald-400' => $terminado,
+                                    'text-brand-400' => $actual && !$terminado,
                                     'text-zinc-500'  => $pasado && !$actual,
                                     'text-zinc-600'  => !$pasado,
                                 ])>{{ $labelsOrden[$estado] }}</span>
@@ -98,11 +108,11 @@
 
                             {{-- Línea conectora --}}
                             @if(!$loop->last)
-                                <div @class([
-                                    'flex-1 h-0.5 mx-1 mb-5',
-                                    'bg-brand-700' => $posActual !== false && $i < $posActual,
-                                    'bg-zinc-700'  => $posActual === false || $i >= $posActual,
-                                ])></div>
+                                <div class="flex-1 h-0.5 mx-1 mb-5 bg-zinc-700 rounded-full overflow-hidden">
+                                    @if($posActual !== false && $i < $posActual)
+                                        <div class="step-fill h-full bg-brand-600" style="--d: {{ 100 + $i * 90 }}ms"></div>
+                                    @endif
+                                </div>
                             @endif
                         @endforeach
                     </div>
@@ -117,7 +127,7 @@
                     <p class="text-zinc-500 text-sm mt-1 mb-5">Lo escaneará para confirmar que recibiste tu pedido.</p>
 
                     {{-- QR (imagen: sin depender de librería JS; fondo blanco para que escanee bien) --}}
-                    <div class="inline-block bg-white p-4 rounded-2xl shadow-brand-sm mb-5">
+                    <div class="intro-pop inline-block bg-white p-4 rounded-2xl shadow-brand-sm mb-5" style="--d:120ms">
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&qzone=1&ecc=M&data={{ urlencode($pedido->codigo_confirmacion) }}"
                              alt="Código QR de entrega"
                              width="180" height="180"

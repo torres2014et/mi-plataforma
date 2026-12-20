@@ -8,6 +8,8 @@ export default {
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
         './resources/js/**/*.js',
+        // Clases que devuelve PHP (p. ej. Pedido::estadoBadgeClass() → badge-blue).
+        './app/Models/**/*.php',
     ],
 
     theme: {

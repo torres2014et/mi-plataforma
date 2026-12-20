@@ -80,6 +80,12 @@
     60%  { opacity: 1; transform: translateY(3px); }
     100% { opacity: 1; transform: none; }
 }
+/* Pedidos y panel del domiciliario (2026-12-20, ronda 5). */
+@keyframes stepRing {
+    0%   { transform: scale(1);   opacity: 0.55; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes vtOut { to   { opacity: 0; } }
 @keyframes vtIn  { from { opacity: 0; } }
 
@@ -525,6 +531,55 @@
     /* Pin del mapa de entrega: cae y rebota al fijarse. */
     .pin-drop { animation: pinDrop 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 
+    /* ── Progreso por pasos (pedido del cliente, panel del domiciliario) ──
+       Línea entre pasos: se llena de izquierda a derecha hasta el paso
+       actual (cada tramo con su --d). */
+    .step-fill {
+        transform-origin: left;
+        animation: introBar 360ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+    /* Paso actual mientras el pedido sigue en curso: anillo que respira. */
+    .step-live { position: relative; }
+    .step-live::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 2px solid #f25c2e;
+        animation: stepRing 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+        pointer-events: none;
+    }
+
+    /* Modal que se muestra quitando .hidden: fondo funde, panel sube. */
+    .modal-anim:not(.hidden) { animation: vtIn 200ms ease-out both; }
+    .modal-anim:not(.hidden) > * {
+        animation: introUp 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+        --rise: 12px;
+        --from-scale: 0.96;
+    }
+
+    /* Botón de un formulario [data-una-vez] mientras se envía: spinner
+       en lugar del texto y sin segundo envío (ver initEnvioUnico). */
+    .is-busy {
+        position: relative;
+        color: transparent !important;
+        pointer-events: none;
+    }
+    .is-busy > * { visibility: hidden; }
+    .is-busy::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 1.1rem;
+        height: 1.1rem;
+        margin: -0.55rem 0 0 -0.55rem;
+        border-radius: 9999px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        animation: spin 0.7s linear infinite;
+    }
+
     /* Números que cuentan hacia arriba (data-countup) */
     [data-countup] { font-variant-numeric: tabular-nums; }
 
@@ -539,7 +594,9 @@
             animation: vtIn 300ms ease-out both !important;
         }
         .intro-line, .intro-bar, .intro-draw { animation: none !important; }
-        .role-pop, .pin-drop { animation: none; }
+        .role-pop, .pin-drop, .step-fill { animation: none; }
+        .step-live::after { animation: none; opacity: 0; }
+        .modal-anim:not(.hidden) > * { animation: vtIn 150ms ease-out both; }
         .row-out { animation: vtOut 150ms ease forwards; }
         .collapse-rows { transition: opacity 150ms ease; }
         .nav-progress.is-loading { transition: opacity 0.15s; }

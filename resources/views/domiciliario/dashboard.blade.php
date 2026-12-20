@@ -17,7 +17,7 @@
                         No disponible
                     </span>
                 @endif
-                <form action="{{ route('domiciliario.disponibilidad') }}" method="POST">
+                <form action="{{ route('domiciliario.disponibilidad') }}" method="POST" data-una-vez>
                     @csrf @method('PATCH')
                     <button type="submit" class="{{ auth()->user()->disponible ? 'btn-secondary' : 'btn-primary' }} text-sm">
                         {{ auth()->user()->disponible ? 'Pausar' : 'Activarme' }}
@@ -89,7 +89,7 @@
                             : 'Actívate para empezar a recibir y aceptar pedidos en Ubaté.' }}
                     </p>
 
-                    <form action="{{ route('domiciliario.disponibilidad') }}" method="POST" class="mt-7">
+                    <form action="{{ route('domiciliario.disponibilidad') }}" method="POST" class="mt-7" data-una-vez>
                         @csrf @method('PATCH')
                         <button type="submit" class="{{ $disp ? 'btn-secondary' : 'btn-primary' }} px-7 py-3.5 text-base">
                             {{ $disp ? 'Pausar disponibilidad' : 'Activarme ahora' }}
@@ -143,6 +143,46 @@
                             <span class="font-black text-2xl text-white shrink-0">
                                 ${{ number_format($pedidoActivo->total, 0, ',', '.') }}
                             </span>
+                        </div>
+
+                        {{-- Progreso del pedido actual --}}
+                        @php
+                            $pasosDomi = ['Aceptado', 'Recogiendo', 'En camino', 'Entregado'];
+                            $pasoDomi  = $pedidoActivo->estado === 'en_camino' ? 2 : ($pedidoActivo->recogiendo_at ? 1 : 0);
+                        @endphp
+                        <div class="flex items-center mb-5" role="list" aria-label="Progreso de la entrega">
+                            @foreach($pasosDomi as $i => $nombrePaso)
+                                <div class="flex flex-col items-center shrink-0" role="listitem"
+                                     @if($i === $pasoDomi) aria-current="step" @endif>
+                                    <div @class([
+                                        'w-7 h-7 rounded-full flex items-center justify-center',
+                                        'bg-brand-500 shadow-brand-sm step-live intro-pop' => $i === $pasoDomi,
+                                        'bg-brand-800/60 border border-brand-700' => $i < $pasoDomi,
+                                        'bg-zinc-800 border border-zinc-700' => $i > $pasoDomi,
+                                    ]) @if($i === $pasoDomi) style="--d: {{ 100 + $i * 90 }}ms" @endif>
+                                        @if($i < $pasoDomi)
+                                            <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                                        @elseif($i === $pasoDomi)
+                                            <div class="w-2.5 h-2.5 bg-white rounded-full"></div>
+                                        @else
+                                            <div class="w-2 h-2 bg-zinc-600 rounded-full"></div>
+                                        @endif
+                                    </div>
+                                    <span @class([
+                                        'text-[10px] font-bold mt-1.5 w-16 text-center',
+                                        'text-brand-400' => $i === $pasoDomi,
+                                        'text-zinc-500'  => $i < $pasoDomi,
+                                        'text-zinc-600'  => $i > $pasoDomi,
+                                    ])>{{ $nombrePaso }}</span>
+                                </div>
+                                @if(!$loop->last)
+                                    <div class="flex-1 h-0.5 mx-1 mb-5 bg-zinc-700 rounded-full overflow-hidden">
+                                        @if($i < $pasoDomi)
+                                            <div class="step-fill h-full bg-brand-600" style="--d: {{ 100 + $i * 90 }}ms"></div>
+                                        @endif
+                                    </div>
+                                @endif
+                            @endforeach
                         </div>
 
                         <div class="flex items-start gap-2 p-3 rounded-xl bg-zinc-800/60 border border-white/[0.06]">
@@ -208,7 +248,7 @@
                         {{-- Voy a recoger: avisa al restaurante que vas en camino a recogerlo --}}
                         @if($pedidoActivo->estado !== 'en_camino')
                             @if(is_null($pedidoActivo->recogiendo_at))
-                                <form action="{{ route('domiciliario.pedidos.recoger', $pedidoActivo) }}" method="POST" class="mt-4">
+                                <form action="{{ route('domiciliario.pedidos.recoger', $pedidoActivo) }}" method="POST" class="mt-4" data-una-vez>
                                     @csrf
                                     <button type="submit" class="btn-primary w-full justify-center">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -222,7 +262,7 @@
                                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                     Vas en camino a recoger — el restaurante ya lo sabe.
                                 </div>
-                                <form action="{{ route('domiciliario.pedidos.salir', $pedidoActivo) }}" method="POST" class="mt-3">
+                                <form action="{{ route('domiciliario.pedidos.salir', $pedidoActivo) }}" method="POST" class="mt-3" data-una-vez>
                                     @csrf
                                     <button type="submit" class="btn-primary w-full justify-center">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -246,7 +286,7 @@
                             </button>
 
                             {{-- Modal del escáner --}}
-                            <div id="modal-scanner" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 p-4">
+                            <div id="modal-scanner" class="modal-anim hidden fixed inset-0 z-50 items-center justify-center bg-black/80 p-4">
                                 <div class="card w-full max-w-sm p-5 relative">
                                     <button type="button" id="cerrar-scanner"
                                             class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition-colors">
@@ -265,7 +305,7 @@
                                     </div>
 
                                     <form id="form-confirmar" method="POST"
-                                          action="{{ route('domiciliario.pedidos.confirmar', $pedidoActivo) }}" class="flex gap-2">
+                                          action="{{ route('domiciliario.pedidos.confirmar', $pedidoActivo) }}" class="flex gap-2" data-una-vez>
                                         @csrf
                                         <input id="codigo-input" type="text" name="codigo" maxlength="6"
                                                placeholder="CÓDIGO" autocomplete="off"
@@ -318,7 +358,7 @@
                                     </div>
                                     <span class="font-black text-lg text-white shrink-0">${{ number_format($p->total, 0, ',', '.') }}</span>
                                 </div>
-                                <form action="{{ route('domiciliario.pedidos.aceptar', $p) }}" method="POST" class="mt-3 flex gap-2">
+                                <form action="{{ route('domiciliario.pedidos.aceptar', $p) }}" method="POST" class="mt-3 flex gap-2" data-una-vez>
                                     @csrf
                                     <select name="medio_transporte" class="input py-2 flex-1 text-sm">
                                         <option value="moto"  class="bg-zinc-900">Moto</option>

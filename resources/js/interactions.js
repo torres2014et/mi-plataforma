@@ -205,7 +205,42 @@ function initCountUp() {
     elementos.forEach((el) => observer.observe(el));
 }
 
+/**
+ * form[data-una-vez]: el botón pulsado muestra un spinner y el formulario
+ * no se envía dos veces (doble toque con mala señal = acción repetida).
+ * Al volver con "atrás" (bfcache) el botón queda usable de nuevo.
+ */
+function initEnvioUnico() {
+    document.addEventListener('submit', (e) => {
+        const form = e.target.closest('form[data-una-vez]');
+        if (!form) return;
+        if (form.dataset.enviando) { e.preventDefault(); return; }
+        // Otro listener (p. ej. un confirm()) pudo cancelar el envío.
+        setTimeout(() => {
+            if (e.defaultPrevented) return;
+            form.dataset.enviando = '1';
+            const btn = e.submitter || form.querySelector('[type=submit]');
+            if (btn) {
+                btn.classList.add('is-busy');
+                btn.setAttribute('aria-busy', 'true');
+            }
+        }, 0);
+    });
+
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        document.querySelectorAll('form[data-una-vez]').forEach((form) => {
+            delete form.dataset.enviando;
+            form.querySelectorAll('.is-busy').forEach((b) => {
+                b.classList.remove('is-busy');
+                b.removeAttribute('aria-busy');
+            });
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initEnvioUnico();
     initScrollReveal();
     initCardInteractive();
     initNavProgress();
