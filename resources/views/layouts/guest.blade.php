@@ -31,6 +31,10 @@
         try {
             if (sessionStorage.getItem('mp_splash_shown')) {
                 document.documentElement.classList.add('mp-no-splash');
+            } else {
+                // El splash va a mostrarse: la entrada de la página espera
+                // a que se retire (ver .mp-splash-activo en app.css).
+                document.documentElement.classList.add('mp-splash-activo');
             }
         } catch (e) {}
     </script>
@@ -96,11 +100,11 @@
 
             <div>
                 <h2 class="text-4xl font-black text-white leading-tight mb-3">
-                    El sabor de<br>
-                    <span class="text-gradient">Ubaté</span>,<br>
-                    en tu puerta
+                    <span class="intro-mask"><span class="intro-line" style="--d:0ms;--dur:700ms">El sabor de</span></span>
+                    <span class="intro-mask"><span class="intro-line" style="--d:90ms;--dur:700ms"><span class="text-gradient">Ubaté</span>,</span></span>
+                    <span class="intro-mask"><span class="intro-line" style="--d:160ms;--dur:700ms">en tu puerta</span></span>
                 </h2>
-                <p class="text-white/50 text-sm leading-relaxed mb-10 max-w-xs">
+                <p class="intro text-white/50 text-sm leading-relaxed mb-10 max-w-xs" style="--d:240ms;--rise:8px">
                     La plataforma de domicilios pensada para los negocios y clientes del municipio.
                 </p>
 
@@ -109,8 +113,8 @@
                         ['🏪', 'Restaurantes locales', 'Sin comisiones abusivas'],
                         ['🔴', 'Seguimiento en tiempo real', 'Rastrea cada pedido al instante'],
                         ['🛵', 'Domiciliarios de Ubaté', 'Personas que conocen el municipio'],
-                    ] as [$icon, $title, $sub])
-                        <div class="flex items-center gap-3.5 glass rounded-2xl px-4 py-3.5 group hover:bg-white/20 transition-colors">
+                    ] as $k => [$icon, $title, $sub])
+                        <div style="--d:{{ [300, 360, 410][$k] }}ms;--rise:10px" class="intro flex items-center gap-3.5 glass rounded-2xl px-4 py-3.5 group hover:bg-white/20 transition-colors">
                             <span class="text-xl w-8 text-center shrink-0">{{ $icon }}</span>
                             <div>
                                 <p class="text-white text-sm font-bold leading-none">{{ $title }}</p>
@@ -143,7 +147,7 @@
         </div>
 
         <div class="flex-1 flex items-center justify-center px-6 py-10 relative z-10">
-            <div class="w-full max-w-md">
+            <div class="intro w-full max-w-md" style="--d:100ms;--rise:14px;--dur:550ms">
                 {{ $slot }}
             </div>
         </div>

@@ -105,7 +105,7 @@
 
             {{-- Left: Copy --}}
             <div>
-                <div class="inline-flex items-center gap-2.5 glass text-white text-sm font-semibold px-4 py-2 rounded-full mb-8">
+                <div class="intro-fade inline-flex items-center gap-2.5 glass text-white text-sm font-semibold px-4 py-2 rounded-full mb-8">
                     <span class="relative flex h-2.5 w-2.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
@@ -114,17 +114,17 @@
                 </div>
 
                 <h1 class="font-black text-white leading-[0.98] mb-6 tracking-tight" style="font-size:clamp(3rem, 6.5vw, 7rem)">
-                    El sabor de<br>
-                    <span class="text-gradient">Ubaté,</span><br>
-                    en tu puerta
+                    <span class="intro-mask"><span class="intro-line" style="--d:80ms">El sabor de</span></span>
+                    <span class="intro-mask"><span class="intro-line" style="--d:190ms"><span class="text-gradient">Ubaté,</span></span></span>
+                    <span class="intro-mask"><span class="intro-line" style="--d:280ms">en tu puerta</span></span>
                 </h1>
 
-                <p class="text-white/45 text-xl leading-relaxed mb-10 max-w-lg">
+                <p class="intro text-white/45 text-xl leading-relaxed mb-10 max-w-lg" style="--d:380ms;--rise:12px">
                     Conectamos los mejores restaurantes locales con los clientes de Ubaté. Sin intermediarios nacionales, con seguimiento en tiempo real.
                 </p>
 
                 {{-- Search bar — dark --}}
-                <div class="flex items-center bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden max-w-lg mb-8 focus-within:border-brand-500/50 transition-colors duration-200 shadow-[0_0_0_4px_rgba(242,92,46,0)] focus-within:shadow-[0_0_0_3px_rgba(242,92,46,0.12)]">
+                <div style="--d:450ms;--rise:10px" class="intro flex items-center bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden max-w-lg mb-8 focus-within:border-brand-500/50 transition-colors duration-200 shadow-[0_0_0_4px_rgba(242,92,46,0)] focus-within:shadow-[0_0_0_3px_rgba(242,92,46,0.12)]">
                     <div class="flex items-center gap-2 px-4 py-4 border-r border-white/10 shrink-0">
                         <svg class="w-4 h-4 text-brand-500" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
@@ -140,7 +140,7 @@
                 </div>
 
                 {{-- Quick tags --}}
-                <div class="flex flex-wrap gap-2">
+                <div class="intro flex flex-wrap gap-2" style="--d:520ms;--rise:6px">
                     @foreach(['🍔 Hamburguesas', '🍕 Pizzas', '🥗 Ensaladas', '🍗 Pollo', '🥤 Bebidas'] as $tag)
                         <a href="{{ route('register') }}" class="px-4 py-1.5 glass text-white/60 text-sm font-semibold rounded-full hover:bg-white/15 hover:text-white transition-all duration-200">
                             {{ $tag }}
@@ -150,7 +150,7 @@
             </div>
 
             {{-- Right: App mockup (pure CSS/HTML) --}}
-            <div class="hidden lg:flex justify-center relative">
+            <div class="intro hidden lg:flex justify-center relative" style="--d:150ms;--rise:40px;--from-scale:0.96;--dur:900ms">
                 <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <div class="w-80 h-80 rounded-full" style="background:radial-gradient(circle,rgba(242,92,46,0.12) 0%,transparent 70%);filter:blur(40px)"></div>
                 </div>
@@ -185,7 +185,7 @@
                                     <span>Confirmado</span><span>Preparando</span><span>En camino</span><span>Entregado</span>
                                 </div>
                                 <div class="w-full bg-zinc-800 rounded-full h-1.5 overflow-hidden">
-                                    <div class="bg-gradient-to-r from-brand-500 to-orange-400 h-full rounded-full" style="width:75%"></div>
+                                    <div class="intro-bar bg-gradient-to-r from-brand-500 to-orange-400 h-full rounded-full" style="width:75%;--d:750ms"></div>
                                 </div>
                             </div>
 
@@ -213,12 +213,12 @@
                                 <div class="absolute left-1/3 top-0 bottom-0 w-px bg-zinc-700"></div>
                                 <div class="absolute left-2/3 top-0 bottom-0 w-px bg-zinc-700"></div>
                                 {{-- Route --}}
-                                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 340 128" fill="none" preserveAspectRatio="none">
+                                <svg class="intro-draw absolute inset-0 w-full h-full" style="--d:900ms" viewBox="0 0 340 128" fill="none" preserveAspectRatio="none">
                                     <path d="M 40 64 Q 100 64 120 45 Q 150 24 200 64" stroke="#f25c2e" stroke-width="2" stroke-dasharray="4 3" opacity="0.6"/>
                                 </svg>
                                 {{-- Moto marker --}}
                                 <div class="absolute top-[46%] left-[56%] -translate-x-1/2 -translate-y-1/2">
-                                    <div class="w-7 h-7 bg-brand-500 rounded-full border-2 border-white flex items-center justify-center shadow-brand-sm text-[10px]">🛵</div>
+                                    <div style="--d:1500ms" class="intro-pop w-7 h-7 bg-brand-500 rounded-full border-2 border-white flex items-center justify-center shadow-brand-sm text-[10px]">🛵</div>
                                 </div>
                                 {{-- Home marker --}}
                                 <div class="absolute top-1/2 right-6 -translate-y-1/2">
@@ -233,7 +233,7 @@
                     </div>
 
                     {{-- Floating speed badge --}}
-                    <div class="absolute -bottom-5 -left-8 glass border border-white/20 rounded-2xl px-4 py-3 shadow-card-dark backdrop-blur-xl">
+                    <div style="--d:1000ms" class="intro-fade absolute -bottom-5 -left-8 glass border border-white/20 rounded-2xl px-4 py-3 shadow-card-dark backdrop-blur-xl">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 bg-brand-500/20 border border-brand-500/30 rounded-xl flex items-center justify-center text-sm">⚡</div>
                             <div>
@@ -244,7 +244,7 @@
                     </div>
 
                     {{-- Floating rating badge --}}
-                    <div class="absolute -top-5 -right-6 glass border border-white/20 rounded-2xl px-4 py-3 shadow-card-dark backdrop-blur-xl">
+                    <div style="--d:1100ms" class="intro-fade absolute -top-5 -right-6 glass border border-white/20 rounded-2xl px-4 py-3 shadow-card-dark backdrop-blur-xl">
                         <div class="flex items-center gap-2">
                             <span class="text-yellow-400">⭐</span>
                             <div>
@@ -297,7 +297,7 @@
 <section id="restaurantes" class="bg-[#0D0D0F] py-24 px-6">
     <div class="max-w-7xl mx-auto">
 
-        <div class="flex items-end justify-between mb-4">
+        <div class="flex items-end justify-between mb-4" data-reveal>
             <div>
                 <p class="text-brand-500 text-sm font-bold uppercase tracking-widest">En la plataforma</p>
                 <h2 class="text-5xl font-black text-white mt-1">Restaurantes en Ubaté</h2>
@@ -308,7 +308,7 @@
         </div>
 
         {{-- Category pills --}}
-        <div class="flex gap-2 overflow-x-auto scrollbar-hide pb-6 mt-6">
+        <div class="flex gap-2 overflow-x-auto scrollbar-hide pb-6 mt-6" data-reveal="fade" data-reveal-delay="40">
             @foreach(['🍽️ Todos', '🍔 Hamburguesas', '🍕 Pizzas', '🥗 Saludable', '🍗 Pollo', '🥤 Bebidas', '🌮 Rápido'] as $i => $cat)
                 <button class="px-5 py-2.5 rounded-full text-base font-semibold whitespace-nowrap transition-all duration-200
                     {{ $i === 0 ? 'bg-brand-500 text-white shadow-brand-sm' : 'bg-zinc-900 text-zinc-500 border border-white/10 hover:border-brand-500/40 hover:text-brand-400' }}">
@@ -321,7 +321,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
             {{-- Card 1 — warm orange gradient --}}
-            <div class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
+            <div data-reveal data-reveal-delay="60" class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
                 <div class="relative h-48 overflow-hidden" style="background-image:url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=70');background-size:cover;background-position:center">
                     <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(28,8,0,0.55) 0%,rgba(61,21,0,0.40) 55%,rgba(24,8,0,0.70) 100%)"></div>
                     <div class="absolute inset-0" style="background-image:radial-gradient(circle at 30% 55%,rgba(242,92,46,0.28) 0%,transparent 58%),radial-gradient(circle at 78% 20%,rgba(255,160,40,0.18) 0%,transparent 48%)"></div>
@@ -356,7 +356,7 @@
             </div>
 
             {{-- Card 2 — purple gradient --}}
-            <div class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
+            <div data-reveal data-reveal-delay="120" class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
                 <div class="relative h-48 overflow-hidden" style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=70');background-size:cover;background-position:center">
                     <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(10,0,24,0.60) 0%,rgba(32,0,64,0.45) 55%,rgba(13,0,34,0.72) 100%)"></div>
                     <div class="absolute inset-0" style="background-image:radial-gradient(circle at 65% 35%,rgba(139,92,246,0.25) 0%,transparent 55%),radial-gradient(circle at 20% 70%,rgba(242,92,46,0.18) 0%,transparent 48%)"></div>
@@ -391,7 +391,7 @@
             </div>
 
             {{-- Card 3 — green gradient --}}
-            <div class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
+            <div data-reveal data-reveal-delay="170" class="group card rounded-3xl overflow-hidden cursor-pointer hover:-translate-y-1.5 transition-all duration-500">
                 <div class="relative h-48 overflow-hidden" style="background-image:url('https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=70');background-size:cover;background-position:center">
                     <div class="absolute inset-0" style="background:linear-gradient(135deg,rgba(3,16,0,0.55) 0%,rgba(13,40,0,0.40) 55%,rgba(6,20,0,0.70) 100%)"></div>
                     <div class="absolute inset-0" style="background-image:radial-gradient(circle at 45% 30%,rgba(132,204,22,0.22) 0%,transparent 55%),radial-gradient(circle at 80% 70%,rgba(242,92,46,0.14) 0%,transparent 48%)"></div>
@@ -434,7 +434,7 @@
 ══════════════════════════════════════════════ --}}
 <section id="como-funciona" class="bg-zinc-950 py-24 px-6 border-y border-white/[0.07]">
     <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-16">
+        <div class="text-center mb-16" data-reveal>
             <p class="text-brand-500 text-sm font-bold uppercase tracking-widest">Sin complicaciones</p>
             <h2 class="text-5xl font-black text-white mt-2">Pide en 3 pasos</h2>
         </div>
@@ -448,7 +448,7 @@
                 ['2', 'Haz tu pedido',        'Agrega lo que quieras, confirma tu dirección. Todo en menos de 2 minutos.',         'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
                 ['3', 'Recíbelo en casa',     'Un domiciliario local lo lleva a tu puerta. Síguelo en tiempo real.',                'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
             ] as [$num, $title, $desc, $path])
-                <div class="relative z-10 card p-8 text-center group hover:-translate-y-1 transition-all duration-300">
+                <div class="relative z-10 card p-8 text-center group hover:-translate-y-1 transition-all duration-300" data-reveal data-reveal-delay="{{ [1 => 70, 2 => 130, 3 => 180][(int) $num] }}">
                     <div class="relative mb-6 flex justify-center">
                         <div class="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center group-hover:bg-brand-500/20 group-hover:border-brand-500/40 group-hover:shadow-[0_0_20px_rgba(242,92,46,0.15)] transition-all duration-300">
                             <svg class="w-7 h-7 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -470,7 +470,7 @@
 ══════════════════════════════════════════════ --}}
 <section class="bg-[#0D0D0F] py-24 px-6">
     <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-14">
+        <div class="text-center mb-14" data-reveal>
             <p class="text-brand-500 text-sm font-bold uppercase tracking-widest">Lo que dicen</p>
             <h2 class="text-5xl font-black text-white mt-2">Clientes de Ubaté</h2>
             <p class="text-zinc-600 text-lg mt-3 max-w-lg mx-auto">Personas reales que ya piden con nosotros</p>
@@ -478,7 +478,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-            <div class="card p-7 hover:-translate-y-1 transition-all duration-300">
+            <div class="card p-7 hover:-translate-y-1 transition-all duration-300" data-reveal="fade" data-reveal-delay="60">
                 <div class="flex gap-1 mb-5">@for ($i = 0; $i < 5; $i++)<svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>@endfor</div>
                 <p class="text-zinc-400 text-base leading-relaxed mb-6">"Me parece increíble que ahora pueda pedir comida sin salir de casa. El domiciliario llegó súper rápido y el combo venía tal y como lo pedí."</p>
                 <div class="flex items-center gap-3">
@@ -487,7 +487,7 @@
                 </div>
             </div>
 
-            <div class="card p-7 md:-translate-y-3 hover:-translate-y-4 transition-all duration-300" style="border-color:rgba(242,92,46,0.18);box-shadow:0 0 0 1px rgba(242,92,46,0.12),0 4px 28px rgba(0,0,0,0.45)">
+            <div data-reveal="fade" data-reveal-delay="120" class="card p-7 md:-translate-y-3 hover:-translate-y-4 transition-all duration-300" style="border-color:rgba(242,92,46,0.18);box-shadow:0 0 0 1px rgba(242,92,46,0.12),0 4px 28px rgba(0,0,0,0.45)">
                 <div class="flex gap-1 mb-5">@for ($i = 0; $i < 5; $i++)<svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>@endfor</div>
                 <p class="text-zinc-400 text-base leading-relaxed mb-6">"Por fin una plataforma que apoya a los negocios del pueblo. El seguimiento en tiempo real da mucha tranquilidad. Ya pedí tres veces esta semana."</p>
                 <div class="flex items-center gap-3">
@@ -496,7 +496,7 @@
                 </div>
             </div>
 
-            <div class="card p-7 hover:-translate-y-1 transition-all duration-300">
+            <div class="card p-7 hover:-translate-y-1 transition-all duration-300" data-reveal="fade" data-reveal-delay="170">
                 <div class="flex gap-1 mb-5">@for ($i = 0; $i < 5; $i++)<svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>@endfor</div>
                 <p class="text-zinc-400 text-base leading-relaxed mb-6">"El envío fue rápido y la comida llegó calientica. Además siento que estoy apoyando a los restaurantes del municipio. 100% recomendado."</p>
                 <div class="flex items-center gap-3">
@@ -526,7 +526,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
             {{-- Dashboard mockup (pure CSS) --}}
-            <div class="relative order-2 lg:order-1">
+            <div class="relative order-2 lg:order-1" data-reveal data-reveal-delay="120">
                 <div class="absolute inset-0 rounded-3xl pointer-events-none" style="background:radial-gradient(ellipse at center,rgba(242,92,46,0.06) 0%,transparent 70%)"></div>
 
                 <div class="relative bg-zinc-900 border border-white/10 rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
@@ -607,7 +607,7 @@
             </div>
 
             {{-- Text --}}
-            <div class="order-1 lg:order-2">
+            <div class="order-1 lg:order-2" data-reveal>
                 <p class="text-brand-400 text-sm font-bold uppercase tracking-widest mb-3">Para negocios locales</p>
                 <h2 class="text-5xl font-black text-white leading-tight mb-5">
                     Haz crecer tu restaurante<br>
@@ -656,7 +656,7 @@
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border border-white/[0.05] rounded-full pointer-events-none"></div>
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] border border-brand-500/10 rounded-full pointer-events-none"></div>
 
-    <div class="relative max-w-3xl mx-auto text-center">
+    <div class="relative max-w-3xl mx-auto text-center" data-reveal>
         <p class="text-brand-500/60 text-base font-bold uppercase tracking-widest mb-4">Comienza hoy</p>
         <h2 class="text-6xl font-black text-white mb-5 leading-tight">
             Empieza a pedir<br>en Ubaté ahora mismo

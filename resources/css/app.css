@@ -49,6 +49,28 @@
     0%, 60%, 100% { transform: translateY(0);    opacity: 0.4; }
     30%           { transform: translateY(-3px); opacity: 1; }
 }
+/* Entradas coreografiadas de portada y login (2026-12-20, ronda 3). */
+@keyframes introUp {
+    from { opacity: 0; transform: translateY(var(--rise, 16px)) scale(var(--from-scale, 1)); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes introLine {
+    from { transform: translateY(105%); }
+    to   { transform: none; }
+}
+@keyframes introBar {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+@keyframes introDraw {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes introPop {
+    0%   { opacity: 0; transform: scale(0.4); }
+    60%  { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 1; transform: scale(1); }
+}
 @keyframes vtOut { to   { opacity: 0; } }
 @keyframes vtIn  { from { opacity: 0; } }
 
@@ -340,13 +362,15 @@
        data-reveal-delay="80" (ms) para escalonar listas de tarjetas. */
     [data-reveal] {
         opacity: 0;
+    }
+    [data-reveal]:not([data-reveal="fade"]) {
         transform: translateY(16px);
     }
     [data-reveal].is-visible {
         animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @media (prefers-reduced-motion: reduce) {
-        [data-reveal] { opacity: 1; transform: none; animation: none; }
+        [data-reveal], [data-reveal]:not([data-reveal="fade"]) { opacity: 1; transform: none; animation: none; }
     }
 
     /* ── Barra de progreso de navegación ─────────────────────
@@ -424,6 +448,49 @@
         animation: starPop 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
     }
 
+    /* ── Entradas coreografiadas (portada / login) ────────────
+       Solo CSS (sin esperar al JS) para que no haya parpadeo.
+       Cada elemento recibe su retraso con style="--d:120ms" y,
+       opcionalmente, --rise (distancia) y --dur (duración). */
+    .intro {
+        animation: introUp var(--dur, 600ms) cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+    .intro-fade {
+        animation: vtIn var(--dur, 500ms) ease-out var(--d, 0ms) both;
+    }
+    /* Línea de titular que sube desde una máscara. */
+    .intro-mask {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.12em;
+        margin-bottom: -0.12em;
+    }
+    .intro-line {
+        display: block;
+        animation: introLine var(--dur, 800ms) cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+    .intro-bar {
+        transform-origin: left;
+        animation: introBar var(--dur, 900ms) cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+    .intro-draw {
+        animation: introDraw var(--dur, 900ms) cubic-bezier(0.77, 0, 0.175, 1) var(--d, 0ms) both;
+    }
+    .intro-pop {
+        animation: introPop var(--dur, 450ms) cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+    }
+    /* Login: si el splash del scooter está en pantalla, la entrada espera
+       a que se retire (ver layouts/guest.blade.php). */
+    html.mp-splash-activo .intro,
+    html.mp-splash-activo .intro-fade,
+    html.mp-splash-activo .intro-line {
+        animation-delay: calc(var(--d, 0ms) + 2100ms);
+    }
+
+    /* Variante de scroll-reveal solo con fundido (elementos que ya tienen
+       un desplazamiento propio, p. ej. md:-translate-y-3). */
+    [data-reveal="fade"].is-visible { animation-name: vtIn; }
+
     /* Números que cuentan hacia arriba (data-countup) */
     [data-countup] { font-variant-numeric: tabular-nums; }
 
@@ -433,6 +500,11 @@
         /* Movimiento reducido: solo fundido, sin desplazamiento. */
         .msg-in, .flash-in { animation-name: vtIn; }
         .typing-dot { animation: none; opacity: 0.7; }
+        /* Coreografía colapsada: todo aparece junto con un fundido. */
+        .intro, .intro-fade, .intro-pop {
+            animation: vtIn 300ms ease-out both !important;
+        }
+        .intro-line, .intro-bar, .intro-draw { animation: none !important; }
         .nav-progress.is-loading { transition: opacity 0.15s; }
     }
 

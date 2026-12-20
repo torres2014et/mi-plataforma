@@ -27,6 +27,16 @@ function initScrollReveal() {
                 el.style.animationDelay = delay ? `${delay}ms` : '0ms';
                 el.classList.add('is-visible');
                 observer.unobserve(el);
+                // Al terminar, soltamos la animación: con fill "forwards" se
+                // quedaba fijando transform y anulaba el hover (-translate-y)
+                // y el tilt 3D de .card-interactive.
+                el.addEventListener('animationend', (ev) => {
+                    if (ev.target !== el || !el.hasAttribute('data-reveal')) return;
+                    if (ev.animationName !== 'revealUp' && ev.animationName !== 'vtIn') return;
+                    el.removeAttribute('data-reveal');
+                    el.classList.remove('is-visible');
+                    el.style.animationDelay = '';
+                });
             });
         },
         { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
