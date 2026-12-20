@@ -26,7 +26,9 @@
         .hero-emoji { position:absolute; font-size:1.6rem; opacity:.85; filter: drop-shadow(0 8px 12px rgba(0,0,0,.45)); animation: heroFloat 6s ease-in-out infinite; pointer-events:none; }
         @media (min-width:640px) { .hero-emoji { font-size:2.1rem; opacity:.9; } }
         .hero-dot   { animation: heroPulse 1.8s ease-in-out infinite; }
-        .admin-reveal { opacity:0; animation: heroReveal .6s cubic-bezier(.22,1,.36,1) both; }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-card, .hero-orb, .hero-emoji, .hero-dot { animation: none !important; }
+        }
     </style>
 
     <div class="py-8">
@@ -75,7 +77,7 @@
             {{-- Stat cards --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-                <div class="stat-card card-interactive admin-reveal bg-gradient-to-br from-blue-600 to-blue-800" style="animation-delay:0ms">
+                <div class="stat-card card-interactive bg-gradient-to-br from-blue-600 to-blue-800" data-reveal data-reveal-delay="0">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
@@ -87,7 +89,7 @@
                     <p class="text-white/40 text-xs mt-2">Registros en la plataforma</p>
                 </div>
 
-                <div class="stat-card card-interactive admin-reveal bg-gradient-to-br from-brand-600 to-brand-800" style="animation-delay:80ms">
+                <div class="stat-card card-interactive bg-gradient-to-br from-brand-600 to-brand-800" data-reveal data-reveal-delay="60">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
@@ -99,7 +101,7 @@
                     <p class="text-white/40 text-xs mt-2">Negocios registrados</p>
                 </div>
 
-                <div class="stat-card card-interactive admin-reveal bg-gradient-to-br from-violet-600 to-violet-800" style="animation-delay:160ms">
+                <div class="stat-card card-interactive bg-gradient-to-br from-violet-600 to-violet-800" data-reveal data-reveal-delay="120">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
@@ -113,7 +115,7 @@
                     </p>
                 </div>
 
-                <div class="stat-card card-interactive admin-reveal bg-gradient-to-br from-emerald-600 to-emerald-800" style="animation-delay:240ms">
+                <div class="stat-card card-interactive bg-gradient-to-br from-emerald-600 to-emerald-800" data-reveal data-reveal-delay="170">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
@@ -125,6 +127,80 @@
                         ${{ number_format($stats['ingresosHoy'], 0, ',', '.') }}
                     </p>
                     <p class="text-white/40 text-xs mt-2">Solo pedidos entregados</p>
+                </div>
+            </div>
+
+            {{-- ── Pedidos de la semana + Top restaurantes ───────── --}}
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+                @php
+                    $maxPed      = max(array_column($pedidosSemana, 'pedidos')) ?: 1;
+                    $totalSemana = array_sum(array_column($pedidosSemana, 'pedidos'));
+                    $ingSemana   = array_sum(array_column($pedidosSemana, 'ingresos'));
+                @endphp
+                <div class="card p-6 lg:col-span-3">
+                    <div class="flex items-start justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="font-bold text-zinc-100">Pedidos de los últimos 7 días</h3>
+                            <p class="text-xs text-zinc-500 mt-0.5">Toda la plataforma</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-black text-white tabular-nums">{{ $totalSemana }}</p>
+                            <p class="text-[11px] text-zinc-500 font-semibold">${{ number_format($ingSemana, 0, ',', '.') }} entregados</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-end justify-between gap-2 h-44">
+                        @foreach($pedidosSemana as $dia)
+                            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group"
+                                 title="{{ $dia['fecha'] }}: {{ $dia['pedidos'] }} pedidos · ${{ number_format($dia['ingresos'], 0, ',', '.') }} entregados">
+                                <span class="text-[11px] font-bold tabular-nums {{ $dia['pedidos'] > 0 ? 'text-zinc-300' : 'text-zinc-700' }}">{{ $dia['pedidos'] }}</span>
+                                <div class="bar-grow w-full rounded-t-lg transition-colors duration-200
+                                            {{ $dia['esHoy'] ? 'bg-gradient-to-t from-blue-600 to-blue-400' : 'bg-zinc-700 group-hover:bg-zinc-600' }}"
+                                     style="height: {{ max(4, ($dia['pedidos'] / $maxPed) * 100) }}%; --d: {{ 150 + $loop->index * 45 }}ms"></div>
+                                <span class="text-[11px] font-bold {{ $dia['esHoy'] ? 'text-blue-400' : 'text-zinc-500' }}">{{ $dia['label'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="card p-6 lg:col-span-2">
+                    <h3 class="font-bold text-zinc-100">Restaurantes destacados</h3>
+                    <p class="text-xs text-zinc-500 mt-0.5 mb-5">Pedidos entregados · últimos 30 días</p>
+
+                    @if($topRestaurantes->isEmpty())
+                        <div class="flex flex-col items-center justify-center text-center py-8">
+                            <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center mb-3 text-xl">🏆</div>
+                            <p class="text-zinc-400 text-sm font-semibold">Aún no hay entregas este mes</p>
+                            <p class="text-zinc-600 text-xs mt-1">Aquí verás qué negocios mueven más pedidos.</p>
+                        </div>
+                    @else
+                        @php $maxEnt = $topRestaurantes->max('entregados') ?: 1; @endphp
+                        <div class="space-y-4">
+                            @foreach($topRestaurantes as $i => $r)
+                                <div>
+                                    <div class="flex items-center justify-between gap-3 mb-1.5">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            @if($r->fotoUrl())
+                                                <img src="{{ $r->fotoUrl() }}" alt="" class="w-7 h-7 rounded-lg object-cover shrink-0" loading="lazy">
+                                            @else
+                                                <span class="w-7 h-7 rounded-lg bg-zinc-800 shrink-0"></span>
+                                            @endif
+                                            <span class="text-sm font-semibold text-zinc-200 truncate">{{ $r->nombre }}</span>
+                                            @if($i === 0)
+                                                <span class="text-xs" aria-label="Primer lugar">🏆</span>
+                                            @endif
+                                        </div>
+                                        <span class="text-xs font-bold text-zinc-300 shrink-0 tabular-nums">{{ $r->entregados }}</span>
+                                    </div>
+                                    <div class="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                        <div class="intro-bar h-full rounded-full {{ $i === 0 ? 'bg-gradient-to-r from-brand-500 to-brand-400' : 'bg-zinc-600' }}"
+                                             style="width: {{ max(6, ($r->entregados / $maxEnt) * 100) }}%; --d: {{ 250 + $i * 70 }}ms"></div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -151,26 +227,32 @@
                     </div>
                 @else
                     @foreach($actividadReciente as $pedido)
-                        <div class="flex items-center gap-4 px-6 py-4 border-b border-white/[0.04] last:border-0">
-                            {{-- Badge estado --}}
-                            <span class="{{ $pedido->estadoBadgeClass() }} shrink-0">
-                                {{ $pedido->estadoLabel() }}
-                            </span>
+                        <div class="flex items-center gap-4 px-6 py-4 border-b border-white/[0.04] last:border-0 hover:bg-white/[0.02] transition-colors">
+                            {{-- Foto del restaurante --}}
+                            @if($pedido->restaurante?->fotoUrl())
+                                <img src="{{ $pedido->restaurante->fotoUrl() }}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0" loading="lazy">
+                            @else
+                                <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0 text-zinc-400 font-black text-xs">#{{ $pedido->id }}</div>
+                            @endif
 
                             {{-- Info --}}
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-semibold text-zinc-200 truncate">
-                                    {{ $pedido->cliente->name }}
+                                    {{ $pedido->cliente->name ?? 'Cliente' }}
                                     <span class="text-zinc-500 font-normal">en</span>
-                                    {{ $pedido->restaurante->nombre }}
+                                    {{ $pedido->restaurante->nombre ?? 'Restaurante' }}
                                 </p>
                                 <p class="text-xs text-zinc-600 mt-0.5">
                                     Pedido #{{ $pedido->id }} · {{ $pedido->created_at->diffForHumans() }}
                                 </p>
                             </div>
 
+                            <span class="{{ $pedido->estadoBadgeClass() }} shrink-0">
+                                {{ $pedido->estadoLabel() }}
+                            </span>
+
                             {{-- Total --}}
-                            <span class="font-bold text-zinc-300 text-sm shrink-0">
+                            <span class="font-bold text-zinc-300 text-sm shrink-0 w-20 text-right tabular-nums">
                                 ${{ number_format($pedido->total, 0, ',', '.') }}
                             </span>
                         </div>

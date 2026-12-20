@@ -18,7 +18,16 @@ class UsuarioController extends Controller
             $rol = 'cliente';
         }
 
+        $q = trim((string) $request->get('q', ''));
+
         $usuarios = User::role($rol)
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('name', 'like', "%{$q}%")
+                      ->orWhere('email', 'like', "%{$q}%")
+                      ->orWhereHas('restaurante', fn ($r) => $r->where('nombre', 'like', "%{$q}%"));
+                });
+            })
             ->with('restaurante')
             ->latest()
             ->paginate(20)
@@ -31,7 +40,7 @@ class UsuarioController extends Controller
             'admin'        => User::role('admin')->count(),
         ];
 
-        return view('admin.usuarios.index', compact('usuarios', 'rol', 'conteos'));
+        return view('admin.usuarios.index', compact('usuarios', 'rol', 'conteos', 'q'));
     }
 
     public function toggleRestaurante(Restaurante $restaurante)

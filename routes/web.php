@@ -98,7 +98,34 @@ Route::middleware(['auth', 'role.redirect'])->group(function () {
             ];
             $actividadReciente = \App\Models\Pedido::with(['cliente', 'restaurante'])
                 ->latest()->limit(8)->get();
-            return view('admin.dashboard', compact('stats', 'actividadReciente'));
+
+            // Pedidos de toda la plataforma en los últimos 7 días (gráfica).
+            $porDia = \App\Models\Pedido::where('created_at', '>=', $hoy->copy()->subDays(6))
+                ->selectRaw("DATE(created_at) as dia, COUNT(*) as pedidos,
+                             SUM(CASE WHEN estado = 'entregado' THEN total ELSE 0 END) as ingresos")
+                ->groupBy('dia')->get()->keyBy('dia');
+            $diasEs = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+            $pedidosSemana = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $d = $hoy->copy()->subDays($i);
+                $pedidosSemana[] = [
+                    'label'    => $diasEs[$d->dayOfWeek],
+                    'fecha'    => $d->format('d/m'),
+                    'esHoy'    => $i === 0,
+                    'pedidos'  => (int) ($porDia[$d->toDateString()]->pedidos ?? 0),
+                    'ingresos' => (float) ($porDia[$d->toDateString()]->ingresos ?? 0),
+                ];
+            }
+
+            // Restaurantes con más pedidos entregados en los últimos 30 días.
+            $topRestaurantes = \App\Models\Restaurante::withCount(['pedidos as entregados' => fn ($q) => $q
+                    ->where('estado', 'entregado')
+                    ->where('created_at', '>=', $hoy->copy()->subDays(30))])
+                ->orderByDesc('entregados')
+                ->limit(5)->get()
+                ->filter(fn ($r) => $r->entregados > 0)->values();
+
+            return view('admin.dashboard', compact('stats', 'actividadReciente', 'pedidosSemana', 'topRestaurantes'));
         })->name('dashboard');
 
         Route::get('/usuarios', [AdminUsuarioController::class, 'index'])->name('usuarios.index');

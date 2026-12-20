@@ -98,7 +98,8 @@
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: vtOut 160ms ease-in both; }
 ::view-transition-new(root) { animation: vtIn 220ms ease-out both; }
-::view-transition-group(nav-pill) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-group(nav-pill),
+::view-transition-group(tab-pill) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 .vt-nav { view-transition-name: nav-bar; }
 @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
@@ -429,6 +430,18 @@
         background: rgba(255, 255, 255, 0.1);
         box-shadow: inset 0 -2px 0 #f25c2e;
         view-transition-name: nav-pill;
+    }
+
+    /* ── Pestañas que son enlaces (p. ej. roles en admin/usuarios): el fondo
+       de la pestaña activa se desliza a la nueva al navegar (View Transitions).
+       Solo una .tab-pill visible por página. ── */
+    .tab-pill {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        view-transition-name: tab-pill;
     }
 
     /* ── Imágenes: aparecen con fundido al terminar de cargar ── */
