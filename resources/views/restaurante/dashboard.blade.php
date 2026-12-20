@@ -24,7 +24,7 @@
                 <div class="stat-card card-interactive bg-gradient-to-br from-gray-900 to-gray-800" data-reveal data-reveal-delay="0">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <p class="text-white/50 text-xs font-semibold uppercase tracking-wide">Pedidos hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $pedidosHoy }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $pedidosHoy }}</p>
                     <p class="text-white/30 text-xs mt-2">
                         @if($pendientes > 0)
                             <span class="text-amber-400 font-semibold">{{ $pendientes }} sin terminar</span>
@@ -38,7 +38,7 @@
                 <div class="stat-card card-interactive bg-gradient-to-br from-brand-600 to-brand-800" data-reveal data-reveal-delay="60">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Ingresos hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">${{ number_format($ingresosHoy, 0, ',', '.') }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>${{ number_format($ingresosHoy, 0, ',', '.') }}</p>
                     <p class="text-white/40 text-xs mt-2">Solo pedidos entregados</p>
                 </div>
 
@@ -46,7 +46,7 @@
                 <div class="stat-card card-interactive bg-gradient-to-br from-emerald-700 to-emerald-900" data-reveal data-reveal-delay="120">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Ingresos del mes</p>
-                    <p class="text-3xl font-black text-white mt-1">${{ number_format($ingresosMes, 0, ',', '.') }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>${{ number_format($ingresosMes, 0, ',', '.') }}</p>
                     <p class="text-white/40 text-xs mt-2">Ticket prom. ${{ number_format($ticketPromedio, 0, ',', '.') }}</p>
                 </div>
 
@@ -54,7 +54,7 @@
                 <div class="stat-card card-interactive bg-gradient-to-br from-violet-700 to-violet-900" data-reveal data-reveal-delay="180">
                     <div class="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Productos activos</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $productosActivos }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $productosActivos }}</p>
                     <p class="text-white/40 text-xs mt-2">de {{ $totalProductos }} en el menú</p>
                 </div>
             </div>

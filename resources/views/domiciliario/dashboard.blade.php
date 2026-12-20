@@ -108,7 +108,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Entregas hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $entregasHoy }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $entregasHoy }}</p>
                     <p class="text-white/40 text-xs mt-2">Completadas hoy</p>
                 </div>
 
@@ -120,7 +120,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Ganancias hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">${{ number_format($gananciasHoy, 0, ',', '.') }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>${{ number_format($gananciasHoy, 0, ',', '.') }}</p>
                     <p class="text-white/40 text-xs mt-2">Solo entregas completadas</p>
                 </div>
             </div>

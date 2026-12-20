@@ -83,7 +83,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Usuarios totales</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $stats['usuarios'] }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $stats['usuarios'] }}</p>
                     <p class="text-white/40 text-xs mt-2">Registros en la plataforma</p>
                 </div>
 
@@ -95,7 +95,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Restaurantes activos</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $stats['restaurantes'] }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $stats['restaurantes'] }}</p>
                     <p class="text-white/40 text-xs mt-2">Negocios registrados</p>
                 </div>
 
@@ -107,7 +107,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Pedidos hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">{{ $stats['pedidosHoy'] }}</p>
+                    <p class="text-3xl font-black text-white mt-1" data-countup>{{ $stats['pedidosHoy'] }}</p>
                     <p class="text-white/40 text-xs mt-2">
                         {{ $stats['pedidosHoy'] === 0 ? 'Sin actividad todavía' : 'Pedidos del día' }}
                     </p>
@@ -121,7 +121,7 @@
                         </svg>
                     </div>
                     <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Ingresos hoy</p>
-                    <p class="text-3xl font-black text-white mt-1">
+                    <p class="text-3xl font-black text-white mt-1" data-countup>
                         ${{ number_format($stats['ingresosHoy'], 0, ',', '.') }}
                     </p>
                     <p class="text-white/40 text-xs mt-2">Solo pedidos entregados</p>

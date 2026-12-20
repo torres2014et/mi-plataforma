@@ -74,7 +74,124 @@ function initCardInteractive() {
     );
 }
 
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Barra fina de progreso arriba de la página al navegar (clic en enlace
+ * interno o envío de formulario). En una app multipágina el navegador no
+ * da otra señal de "cargando" dentro de la página.
+ */
+function initNavProgress() {
+    const barra = document.createElement('div');
+    barra.className = 'nav-progress';
+    barra.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(barra);
+
+    const iniciar = () => {
+        barra.classList.remove('is-loading');
+        void barra.offsetWidth; // reinicia la transición
+        barra.classList.add('is-loading');
+    };
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        const url = new URL(a.href, location.href);
+        if (url.origin !== location.origin) return;
+        if (url.pathname === location.pathname && url.search === location.search && url.hash) return; // ancla
+        // Alpine u otros scripts pueden cancelar la navegación: revisamos tras el ciclo.
+        setTimeout(() => { if (!e.defaultPrevented) iniciar(); }, 0);
+    });
+
+    document.addEventListener('submit', (e) => {
+        setTimeout(() => { if (!e.defaultPrevented) iniciar(); }, 0);
+    });
+
+    // Al volver con "atrás" (bfcache) la barra no debe quedar a medias.
+    window.addEventListener('pageshow', () => barra.classList.remove('is-loading'));
+}
+
+/** Onda que nace donde se pulsa un botón del design system. */
+function initRipple() {
+    if (reduceMotion()) return;
+    document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.btn-primary, .btn-secondary, .btn-danger, .btn-ghost');
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.hypot(rect.width, rect.height) * 2;
+        const onda = document.createElement('span');
+        onda.className = 'btn-ripple';
+        onda.style.width = onda.style.height = `${size}px`;
+        onda.style.left = `${e.clientX - rect.left}px`;
+        onda.style.top = `${e.clientY - rect.top}px`;
+        btn.appendChild(onda);
+        onda.addEventListener('animationend', () => onda.remove());
+    }, { passive: true });
+}
+
+/** Las fotos del contenido aparecen con un fundido suave al terminar de cargar. */
+function initImageFade() {
+    if (reduceMotion()) return;
+    document.querySelectorAll('main img').forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) return; // ya estaba en caché
+        img.classList.add('img-loading');
+        const mostrar = () => {
+            img.classList.remove('img-loading');
+            img.classList.add('img-in');
+            img.addEventListener('animationend', () => img.classList.remove('img-in'), { once: true });
+        };
+        img.addEventListener('load', mostrar, { once: true });
+        img.addEventListener('error', () => img.classList.remove('img-loading'), { once: true });
+    });
+}
+
+/**
+ * [data-countup]: el número del elemento cuenta desde 0 al entrar en
+ * pantalla. Respeta el formato ya impreso por Blade ("$1.250.000", "42").
+ */
+function initCountUp() {
+    const elementos = document.querySelectorAll('[data-countup]');
+    if (!elementos.length || reduceMotion() || !('IntersectionObserver' in window)) return;
+
+    const formato = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+
+    const animar = (el) => {
+        const texto = el.textContent.trim();
+        const match = texto.match(/^(\D*)([\d.]+)(.*)$/);
+        if (!match) return;
+        const [, prefijo, numeroTxt, sufijo] = match;
+        const destino = parseInt(numeroTxt.replace(/\./g, ''), 10);
+        if (!destino) return;
+
+        const duracion = Math.min(1400, 600 + destino.toString().length * 120);
+        const inicio = performance.now();
+        const paso = (ahora) => {
+            const t = Math.min(1, (ahora - inicio) / duracion);
+            const eased = 1 - Math.pow(1 - t, 4); // ease-out quart
+            el.textContent = `${prefijo}${formato.format(Math.round(destino * eased))}${sufijo}`;
+            if (t < 1) requestAnimationFrame(paso);
+            else el.textContent = texto; // termina exactamente en el valor original
+        };
+        requestAnimationFrame(paso);
+    };
+
+    const observer = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            observer.unobserve(entrada.target);
+            animar(entrada.target);
+        });
+    }, { threshold: 0.4 });
+
+    elementos.forEach((el) => observer.observe(el));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initCardInteractive();
+    initNavProgress();
+    initRipple();
+    initImageFade();
+    initCountUp();
 });

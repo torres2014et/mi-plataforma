@@ -7,12 +7,25 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        './resources/js/**/*.js',
     ],
 
     theme: {
         extend: {
             fontFamily: {
                 sans: ['Plus Jakarta Sans', 'Figtree', ...defaultTheme.fontFamily.sans],
+            },
+            // Las vistas usan modificadores como border-white/8 o bg-white/12,
+            // que no existen en la escala por defecto de Tailwind 3 (solo
+            // múltiplos de 5). Sin esto esas clases no se generaban y los
+            // bordes caían al gris claro por defecto.
+            opacity: {
+                '3':  '0.03',
+                '4':  '0.04',
+                '6':  '0.06',
+                '7':  '0.07',
+                '8':  '0.08',
+                '12': '0.12',
             },
             colors: {
                 brand: {
