@@ -9,11 +9,6 @@
     <div class="py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <style>
-                @keyframes menuReveal { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
-                .menu-reveal { opacity:0; animation: menuReveal .55s cubic-bezier(.22,1,.36,1) both; }
-            </style>
-
             @if($restaurantes->isEmpty())
                 <div class="card p-16 text-center">
                     <div class="w-20 h-20 bg-gradient-to-br from-zinc-800 to-zinc-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -52,20 +47,38 @@
                     $tipos = [];
                     foreach ($restaurantes as $r) { $tipos[$r->id] = $emojiDe($r->nombre); }
                     $categorias = collect($tipos)->unique('tipo')->values();
+                    $abiertos   = $restaurantes->filter(fn ($r) => $r->estado_horario['abierto_ahora'])->count();
                 @endphp
 
                 <div x-data="{
                     q: '',
                     filtro: 'todos',
+                    soloAbiertos: false,
                     lista: {{ $restaurantes->map(fn($r) => [
-                        'id'    => $r->id,
-                        'texto' => strtolower($r->nombre . ' ' . ($r->descripcion ?? '') . ' ' . ($r->direccion ?? '')),
-                        'tipo'  => $tipos[$r->id]['tipo'],
+                        'id'      => $r->id,
+                        'texto'   => $r->nombre . ' ' . ($r->descripcion ?? '') . ' ' . ($r->direccion ?? '') . ' ' . $tipos[$r->id]['tipo'],
+                        'platos'  => $r->productosDisponibles->pluck('nombre')->values(),
+                        'tipo'    => $tipos[$r->id]['tipo'],
+                        'abierto' => (bool) $r->estado_horario['abierto_ahora'],
                     ])->values()->toJson() }},
+                    {{-- Sin tildes ni mayúsculas: 'napoles' encuentra 'Nápoles' --}}
+                    norm(t) { return (t || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); },
+                    platoQueCoincide(r) {
+                        const q = this.norm(this.q);
+                        return q ? r.platos.find(p => this.norm(p).includes(q)) : null;
+                    },
                     coincide(r) {
-                        const okQ = !this.q.trim() || r.texto.includes(this.q.toLowerCase().trim());
+                        const q = this.norm(this.q);
+                        const okQ = !q || this.norm(r.texto).includes(q) || !!this.platoQueCoincide(r);
                         const okF = this.filtro === 'todos' || r.tipo === this.filtro;
-                        return okQ && okF;
+                        const okA = !this.soloAbiertos || r.abierto;
+                        return okQ && okF && okA;
+                    },
+                    {{-- Si solo coincide por un plato, se muestra cuál en la tarjeta --}}
+                    platoEn(id) {
+                        const r = this.lista.find(x => x.id == id);
+                        if (!r || !this.norm(this.q) || this.norm(r.texto).includes(this.norm(this.q))) return '';
+                        return this.platoQueCoincide(r) || '';
                     },
                     visible(id) {
                         const r = this.lista.find(x => x.id == id);
@@ -85,16 +98,29 @@
                         <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                        <input type="text" x-model="q" placeholder="Buscar por nombre, tipo o dirección..."
+                        <input type="search" x-model.debounce.100ms="q" placeholder="Busca un restaurante o un plato: pizza, alitas…"
+                               aria-label="Buscar restaurantes o platos"
                                class="input pl-11 pr-10 py-3 shadow-sm w-full">
-                        <button x-show="q" @click="q=''"
+                        <button x-show="q" x-cloak @click="q=''" aria-label="Limpiar búsqueda"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-zinc-700 hover:bg-zinc-600 flex items-center justify-center transition-colors">
                             <svg class="w-3 h-3 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
                         </button>
                     </div>
-                    <p x-show="q.trim()" class="text-sm text-zinc-500 shrink-0">
+                    @if($abiertos > 0 && $abiertos < $restaurantes->count())
+                        <button type="button" @click="soloAbiertos = !soloAbiertos" :aria-pressed="soloAbiertos.toString()"
+                                :class="soloAbiertos ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-zinc-900 text-zinc-400 border-white/10 hover:text-zinc-200'"
+                                class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-bold transition-colors active:scale-95">
+                            <span class="relative flex h-2 w-2">
+                                <span x-show="soloAbiertos" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                            </span>
+                            Abiertos ahora
+                            <span class="text-xs font-black tabular-nums" :class="soloAbiertos ? 'text-emerald-200' : 'text-zinc-500'">{{ $abiertos }}</span>
+                        </button>
+                    @endif
+                    <p x-show="q.trim()" x-cloak class="text-sm text-zinc-500 shrink-0">
                         <span x-text="totalVisibles" class="font-bold text-zinc-300"></span>
                         <span x-text="totalVisibles === 1 ? ' resultado' : ' resultados'"></span>
                         para "<span x-text="q" class="text-brand-400"></span>"
@@ -120,9 +146,11 @@
                 @endif
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    @php $i = 0; @endphp
                     @foreach($restaurantes as $restaurante)
-                        @php $delay = min($i * 55, 450); $i++; @endphp
+                        @php
+                            $est = $restaurante->estado_horario;
+                            $tE  = (int) ($restaurante->tiempo_entrega_min ?? 0);
+                        @endphp
                         <a href="{{ route('cliente.restaurantes.show', $restaurante) }}"
                            x-show="visible({{ $restaurante->id }})"
                            x-transition:enter="transition ease-out duration-200"
@@ -131,15 +159,21 @@
                            x-transition:leave="transition ease-in duration-150"
                            x-transition:leave-start="opacity-100 scale-100"
                            x-transition:leave-end="opacity-0 scale-95"
-                           style="animation-delay: {{ $delay }}ms"
-                           @animationend="$el.classList.remove('menu-reveal')"
-                           class="card-interactive overflow-hidden hover:-translate-y-1 group menu-reveal">
+                           data-reveal data-reveal-delay="{{ [0, 50, 90, 120, 145, 165][min($loop->index % 6, 5)] }}"
+                           @class([
+                               'card-interactive overflow-hidden hover:-translate-y-1 group',
+                               'opacity-75 hover:opacity-100 transition-opacity' => ! $est['abierto_ahora'],
+                           ])>
 
                             <div class="relative h-44 overflow-hidden bg-zinc-800">
                                 @if($restaurante->imagen)
                                     <img src="{{ $restaurante->fotoUrl() }}"
                                          alt="{{ $restaurante->nombre }}"
-                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                         loading="lazy"
+                                         @class([
+                                             'w-full h-full object-cover group-hover:scale-105 transition-[transform,filter] duration-500',
+                                             'grayscale-[60%] group-hover:grayscale-0' => ! $est['abierto_ahora'],
+                                         ])>
                                 @else
                                     <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 to-amber-100">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-20 h-20 text-brand-300/60">
@@ -153,10 +187,16 @@
                                 <div class="absolute top-3 left-3 flex items-center gap-1.5">
                                     <span class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm border border-white/15 flex items-center justify-center text-base shadow-sm"
                                           title="{{ $tipos[$restaurante->id]['tipo'] }}">{{ $tipos[$restaurante->id]['emoji'] }}</span>
-                                    <span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 bg-white rounded-full inline-block"></span>
-                                        Abierto
-                                    </span>
+                                    @if($est['abierto_ahora'])
+                                        <span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 bg-white rounded-full inline-block animate-pulse"></span>
+                                            Abierto
+                                        </span>
+                                    @else
+                                        <span class="bg-black/60 backdrop-blur-sm border border-white/15 text-zinc-200 text-xs font-bold px-2.5 py-1 rounded-full shadow-sm">
+                                            Cerrado
+                                        </span>
+                                    @endif
                                 </div>
                                 @if($restaurante->total_productos > 0)
                                     <span class="absolute top-3 right-3 bg-black/50 backdrop-blur-sm text-white text-xs font-semibold px-2.5 py-1 rounded-full">
@@ -172,6 +212,18 @@
                                 <p class="text-zinc-500 text-xs mt-0.5 line-clamp-1">
                                     {{ $restaurante->descripcion ?: 'Restaurante local en Ubaté' }}
                                 </p>
+                                @if(! $est['abierto_ahora'] && ! empty($est['horario_hoy']))
+                                    <p class="text-[11px] text-zinc-500 mt-1.5 flex items-center gap-1">
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        {{ $est['horario_hoy'] === 'cerrado hoy' ? 'No abre hoy' : 'Horario de hoy: ' . $est['horario_hoy'] }}
+                                    </p>
+                                @endif
+                                {{-- Plato que coincide con la búsqueda --}}
+                                <p x-show="platoEn({{ $restaurante->id }})" x-cloak
+                                   class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-300 bg-brand-500/10 border border-brand-500/25 px-2 py-1 rounded-lg max-w-full">
+                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                                    <span class="truncate">Tiene <span x-text="platoEn({{ $restaurante->id }})"></span></span>
+                                </p>
 
                                 <div class="flex items-center justify-between mt-3 pt-3 border-t border-white/8">
                                     <div class="flex items-center gap-3 text-xs text-zinc-500">
@@ -185,7 +237,7 @@
                                             </span>
                                             <span class="text-zinc-700">|</span>
                                         @endif
-                                        <span class="font-medium">25–35 min</span>
+                                        <span class="font-medium">{{ $tE > 0 ? max(5, $tE - 5) . '–' . ($tE + 5) : '25–35' }} min</span>
                                         <span class="text-zinc-700">|</span>
                                         @if($restaurante->costo_domicilio > 0)
                                             <span class="font-medium text-zinc-400">
@@ -202,8 +254,8 @@
                 </div>
 
                 {{-- Sin resultados --}}
-                <div x-show="!hayResultados"
-                     x-transition
+                <div x-show="!hayResultados" x-cloak
+                     x-transition.opacity
                      class="card p-12 text-center mt-2">
                     <div class="w-16 h-16 bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <svg class="w-8 h-8 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -211,8 +263,8 @@
                         </svg>
                     </div>
                     <p class="font-bold text-zinc-300">Sin resultados</p>
-                    <p class="text-zinc-600 text-sm mt-1">Prueba con otro nombre, dirección o categoría.</p>
-                    <button @click="q=''; setFiltro('todos')" class="mt-4 text-xs font-semibold text-brand-400 hover:text-brand-300 transition-colors">
+                    <p class="text-zinc-600 text-sm mt-1">Prueba con otro nombre, plato o categoría<span x-show="soloAbiertos">, o incluye los cerrados</span>.</p>
+                    <button @click="q=''; soloAbiertos = false; setFiltro('todos')" class="mt-4 text-xs font-semibold text-brand-400 hover:text-brand-300 transition-colors">
                         Limpiar filtros
                     </button>
                 </div>

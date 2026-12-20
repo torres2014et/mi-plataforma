@@ -13,7 +13,15 @@ class RestauranteController extends Controller
             ->withCount(['productosDisponibles as total_productos'])
             ->withAvg('calificaciones as promedio_estrellas', 'estrellas')
             ->withCount('calificaciones as total_calificaciones')
+            // Nombres de los productos: el buscador también encuentra restaurantes por lo que venden.
+            ->with(['productosDisponibles:id,restaurante_id,nombre'])
             ->get();
+
+        // Estado según el horario configurado; los abiertos primero (orden estable).
+        $restaurantes->each(fn ($r) => $r->setAttribute('estado_horario', $r->estadoHorario()));
+        $restaurantes = $restaurantes
+            ->sortByDesc(fn ($r) => (int) $r->estado_horario['abierto_ahora'])
+            ->values();
 
         return view('cliente.restaurantes.index', compact('restaurantes'));
     }
