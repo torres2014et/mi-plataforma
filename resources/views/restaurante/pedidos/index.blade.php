@@ -37,7 +37,7 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
             @if(session('success'))
-                <div class="px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
+                <div class="flash-in px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
                     {{ session('success') }}
                 </div>
             @endif
@@ -87,7 +87,14 @@
                                 <span x-text="abierto ? 'Ocultar productos' : 'Ver productos'"></span>
                             </button>
 
-                            <div x-show="abierto" class="mt-3 space-y-1.5 pl-4 border-l-2 border-zinc-700/60">
+                            <div x-show="abierto"
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 -translate-y-1"
+                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100"
+                                 x-transition:leave-end="opacity-0"
+                                 class="mt-3 space-y-1.5 pl-4 border-l-2 border-zinc-700/60">
                                 @foreach($pedido->items as $item)
                                     <div class="flex justify-between items-center text-sm">
                                         <span class="text-zinc-400">×{{ $item->cantidad }} {{ $item->nombre_producto }}</span>

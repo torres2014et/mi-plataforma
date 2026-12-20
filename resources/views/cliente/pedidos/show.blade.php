@@ -33,7 +33,7 @@
         <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
             @if(session('success'))
-                <div class="px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
+                <div class="flash-in px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
                     {{ session('success') }}
                 </div>
             @endif
@@ -259,7 +259,12 @@
                                         <button type="button"
                                                 @mouseenter="hover = {{ $i }}"
                                                 @mouseleave="hover = 0"
-                                                @click="estrellas = {{ $i }}"
+                                                @click="estrellas = {{ $i }};
+                                                        $el.parentElement.querySelectorAll('button').forEach((b, k) => {
+                                                            b.classList.remove('star-pop');
+                                                            if (k < {{ $i }}) { void b.offsetWidth; b.style.animationDelay = (k * 40) + 'ms'; b.classList.add('star-pop'); }
+                                                        })"
+                                                aria-label="{{ $i }} {{ $i === 1 ? 'estrella' : 'estrellas' }}"
                                                 class="transition-transform active:scale-90">
                                             <svg class="w-8 h-8 transition-colors duration-100"
                                                  :class="(hover || estrellas) >= {{ $i }} ? 'text-amber-400' : 'text-zinc-700'"

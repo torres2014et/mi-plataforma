@@ -154,6 +154,14 @@ function initCountUp() {
     const elementos = document.querySelectorAll('[data-countup]');
     if (!elementos.length || reduceMotion() || !('IntersectionObserver' in window)) return;
 
+    // Un dashboard se abre muchas veces al día: contar en cada visita cansa.
+    // Solo la primera vez por pestaña/sesión para cada página.
+    const clave = `mp_countup:${location.pathname}`;
+    try {
+        if (sessionStorage.getItem(clave)) return;
+        sessionStorage.setItem(clave, '1');
+    } catch (_) { /* sessionStorage bloqueado: animar igual */ }
+
     const formato = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 
     const animar = (el) => {

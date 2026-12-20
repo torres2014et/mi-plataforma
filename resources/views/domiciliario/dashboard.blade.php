@@ -50,12 +50,12 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             @if(session('success'))
-                <div class="px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
+                <div class="flash-in px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
                     {{ session('success') }}
                 </div>
             @endif
             @if(session('error'))
-                <div class="px-4 py-3 rounded-xl bg-red-950/50 border border-red-800/50 text-red-400 text-sm font-semibold">
+                <div class="flash-in px-4 py-3 rounded-xl bg-red-950/50 border border-red-800/50 text-red-400 text-sm font-semibold">
                     {{ session('error') }}
                 </div>
             @endif

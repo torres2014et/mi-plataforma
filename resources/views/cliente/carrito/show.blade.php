@@ -22,7 +22,7 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
+                <div class="flash-in mb-4 px-4 py-3 rounded-xl bg-emerald-900/40 border border-emerald-800/50 text-emerald-400 text-sm font-semibold">
                     {{ session('success') }}
                 </div>
             @endif
