@@ -55,6 +55,54 @@
             <div class="hero-card relative overflow-hidden rounded-xl border border-white/[0.07]">
                 <div class="hero-bg absolute inset-0"></div>
 
+                {{-- Calle animada: la moto rueda por Ubaté cuando estás disponible;
+                     en pausa, todo se detiene y la moto queda estacionada. --}}
+                @php
+                    // Edificios fijos (sin azar) para que la calle no cambie en cada carga.
+                    $edificios = [[0,46,38],[40,30,56],[100,52,34],[138,40,64],[206,48,42],[252,34,50],[306,50,38],[348,38,52]];
+                    $postes = [30, 130, 230, 330];
+                @endphp
+                <div class="calle {{ $disp ? '' : 'calle-pausa' }} absolute inset-y-0 right-0 w-1/2 hidden md:block pointer-events-none" aria-hidden="true">
+                    <div class="calle-capa" style="--t:48s;bottom:30%;height:52%">
+                        @for($k = 0; $k < 2; $k++)
+                            <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                                @foreach($edificios as [$x, $w, $h])
+                                    <rect x="{{ $x }}" y="{{ 100 - $h }}" width="{{ $w - 4 }}" height="{{ $h }}" fill="#18181b"/>
+                                    @for($wy = 100 - $h + 6; $wy < 94; $wy += 12)
+                                        @for($wx = $x + 5; $wx < $x + $w - 10; $wx += 9)
+                                            <rect x="{{ $wx }}" y="{{ $wy }}" width="4" height="5" fill="{{ ($wx * 7 + $wy * 3) % 5 === 0 ? '#fbbf24' : '#27272a' }}" opacity="{{ ($wx * 7 + $wy * 3) % 5 === 0 ? '0.55' : '1' }}"/>
+                                        @endfor
+                                    @endfor
+                                @endforeach
+                            </svg>
+                        @endfor
+                    </div>
+                    <div class="calle-capa" style="--t:16s;bottom:30%;height:40%">
+                        @for($k = 0; $k < 2; $k++)
+                            <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                                @foreach($postes as $x)
+                                    <rect x="{{ $x }}" y="18" width="2" height="82" fill="#3f3f46"/>
+                                    <rect x="{{ $x - 6 }}" y="16" width="10" height="3" rx="1.5" fill="#52525b"/>
+                                    <ellipse cx="{{ $x - 1 }}" cy="24" rx="14" ry="6" fill="#fbbf24" opacity="0.07"/>
+                                @endforeach
+                            </svg>
+                        @endfor
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 h-[30%] bg-zinc-900 border-t border-white/[0.08]"></div>
+                    <div class="calle-capa" style="--t:1.4s;bottom:13%;height:4px">
+                        @for($k = 0; $k < 2; $k++)
+                            <svg viewBox="0 0 400 4" preserveAspectRatio="none">
+                                @for($x = 0; $x < 400; $x += 50)
+                                    <rect x="{{ $x }}" y="0" width="26" height="4" rx="2" fill="#52525b"/>
+                                @endfor
+                            </svg>
+                        @endfor
+                    </div>
+                    <svg class="calle-moto" viewBox="-36 -24 72 44">
+                        @include('partials.moto-svg', ['escala' => 1.5, 'moviendo' => $disp])
+                    </svg>
+                </div>
+
 
                 <div class="relative z-10 p-8 sm:p-10 max-w-xl">
                     <span class="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">

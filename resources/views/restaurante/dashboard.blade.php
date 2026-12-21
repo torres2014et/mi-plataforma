@@ -17,6 +17,74 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
+            {{-- ── Cocina en vivo: el local "trabaja" cuando hay pedidos sin terminar
+                 (humo, comandas colgadas y la moto esperando); si no, descansa. ── --}}
+            @php $cocinando = $pendientes > 0; $comandas = min($pendientes, 5); @endphp
+            <div class="cocina {{ $cocinando ? '' : 'cocina-quieta' }} relative overflow-hidden rounded-xl border border-white/[0.07] bg-zinc-900/60" data-reveal>
+                <div class="relative z-10 p-6 sm:p-7 max-w-md">
+                    <span class="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $cocinando ? 'bg-brand-500 animate-pulse' : 'bg-zinc-500' }}"></span>
+                        {{ $cocinando ? 'Cocina activa' : 'Todo al día' }}
+                    </span>
+                    <h3 class="mt-3 text-2xl font-semibold text-zinc-50 tracking-tight">
+                        @if($cocinando)
+                            {{ $pendientes }} {{ $pendientes === 1 ? 'pedido' : 'pedidos' }} en marcha
+                        @else
+                            Sin pedidos pendientes
+                        @endif
+                    </h3>
+                    <p class="text-zinc-500 text-sm mt-1.5">
+                        {{ $cocinando ? 'Confírmalos, prepáralos y asigna un domiciliario.' : 'Cuando llegue un pedido lo verás aquí al instante.' }}
+                    </p>
+                    <a href="{{ route('restaurante.pedidos.index') }}" class="btn-secondary text-sm mt-4">Ver pedidos →</a>
+                </div>
+
+                <svg class="absolute right-0 bottom-0 h-full hidden sm:block pointer-events-none cocina-escena" viewBox="0 0 320 150" preserveAspectRatio="xMaxYMax meet" fill="none" aria-hidden="true">
+                    {{-- Andén --}}
+                    <rect x="0" y="132" width="320" height="18" fill="#18181b"/>
+                    <path d="M0 132 H320" stroke="#ffffff" stroke-opacity="0.08"/>
+
+                    {{-- Humo de la cocina --}}
+                    <g class="cocina-humo" stroke="#d4d4d8" stroke-width="2" stroke-linecap="round">
+                        <path class="vapor" style="animation-delay:0s"    d="M 150 34 q -4 -6 0 -12 t 0 -12"/>
+                        <path class="vapor" style="animation-delay:.8s"   d="M 162 32 q -4 -6 0 -12 t 0 -12"/>
+                        <path class="vapor" style="animation-delay:1.6s"  d="M 174 34 q -4 -6 0 -12 t 0 -12"/>
+                    </g>
+
+                    {{-- Local --}}
+                    <rect x="96" y="48" width="132" height="84" rx="3" fill="#1c1c20" stroke="#3f3f46"/>
+                    <rect x="146" y="36" width="32" height="14" rx="1" fill="#27272a" stroke="#3f3f46"/>
+                    {{-- Toldo a rayas --}}
+                    <path d="M 88 50 H 236 L 230 66 H 94 Z" fill="#f25c2e"/>
+                    <path d="M 107 50 L 109 66 M 126 50 L 127 66 M 145 50 L 145 66 M 164 50 L 164 66 M 183 50 L 183 66 M 202 50 L 201 66 M 221 50 L 219 66" stroke="#0a0a0b" stroke-opacity="0.4" stroke-width="2"/>
+                    {{-- Ventana con luz cálida --}}
+                    <rect class="cocina-luz" x="106" y="76" width="58" height="34" rx="2" fill="#fbbf24"/>
+                    <rect x="106" y="76" width="58" height="34" rx="2" stroke="#52525b"/>
+                    {{-- Riel con comandas que se mecen --}}
+                    <path d="M 110 80 H 160" stroke="#71717a" stroke-width="1.5"/>
+                    @for($c = 0; $c < $comandas; $c++)
+                        <g class="comanda" style="animation-delay:{{ $c * 0.35 }}s">
+                            <rect x="{{ 112 + $c * 9.5 }}" y="80" width="7.5" height="11" rx="0.8" fill="#f4f4f5"/>
+                            <path d="M {{ 113.5 + $c * 9.5 }} 84 h 4.5 M {{ 113.5 + $c * 9.5 }} 86.5 h 3.5" stroke="#a1a1aa" stroke-width="0.8"/>
+                        </g>
+                    @endfor
+                    {{-- Puerta y letrero --}}
+                    <rect x="180" y="84" width="30" height="48" rx="2" fill="#0a0a0b" stroke="#3f3f46"/>
+                    <circle cx="204" cy="109" r="1.5" fill="#71717a"/>
+                    <g class="cocina-letrero">
+                        <rect x="181" y="72" width="28" height="9" rx="2" fill="#0a0a0b" stroke="{{ $cocinando ? '#34d399' : '#52525b' }}"/>
+                        <text x="195" y="78.6" text-anchor="middle" font-size="5" font-family="Geist Mono, monospace" fill="{{ $cocinando ? '#34d399' : '#71717a' }}">ABIERTO</text>
+                    </g>
+
+                    {{-- Moto esperando el pedido (solo si hay pedidos) --}}
+                    @if($cocinando)
+                        <g transform="translate(272 120)">
+                            @include('partials.moto-svg', ['escala' => 1.25, 'moviendo' => false, 'halo' => false])
+                        </g>
+                    @endif
+                </svg>
+            </div>
+
             {{-- ── KPIs ─────────────────────────────────────────── --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
 

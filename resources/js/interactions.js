@@ -266,8 +266,160 @@ function initHeroLuz() {
     zona.addEventListener('pointerleave', () => luz.classList.remove('activa'));
 }
 
+/**
+ * Hero en 3D (portada): cada capa se desplaza según su profundidad.
+ * - [data-profundidad="18"]: capa lejana (foto), se mueve AL CONTRARIO del mouse.
+ * - [data-scroll-parallax="0.35"]: baja más lento que el scroll (se siente lejos).
+ * El valor actual persigue al objetivo con suavizado exponencial en cada cuadro
+ * (equivale a un resorte sin rebote): continuo, interrumpible y sin saltos.
+ */
+function initHero3D() {
+    const lejanas = [...document.querySelectorAll('[data-profundidad]')];
+    const profundo = document.querySelector('[data-scroll-profundo]');
+    if (!lejanas.length && !profundo) return;
+
+    const conMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let objX = 0, objY = 0, x = 0, y = 0, corriendo = false, antes = 0;
+
+    const pintar = (t) => {
+        // Suavizado por tiempo (no por cuadro): igual en pantallas de 60 o 120 Hz.
+        // Constante de 0.15 s → se asienta en ~0.6 s, sin rebote.
+        const dt = antes ? Math.min((t - antes) / 1000, 0.1) : 1 / 60;
+        antes = t;
+        const k = 1 - Math.exp(-dt / 0.15);
+        x += (objX - x) * k;
+        y += (objY - y) * k;
+        lejanas.forEach((el) => {
+            const d = parseFloat(el.dataset.profundidad) || 10;
+            el.style.transform = `translate3d(${(-x * d).toFixed(2)}px, ${(-y * d).toFixed(2)}px, 0) scale(1.02)`;
+        });
+        if (Math.abs(objX - x) > 0.001 || Math.abs(objY - y) > 0.001) {
+            requestAnimationFrame(pintar);
+        } else {
+            corriendo = false;
+            antes = 0;
+        }
+    };
+    const arrancar = () => {
+        if (corriendo) return;
+        corriendo = true;
+        requestAnimationFrame(pintar);
+    };
+
+    if (conMouse) {
+        // Toda la página: el mouse se mide contra la ventana.
+        document.addEventListener('pointermove', (e) => {
+            objX = (e.clientX / window.innerWidth) * 2 - 1;   // -1 … 1
+            objY = (e.clientY / window.innerHeight) * 2 - 1;
+            arrancar();
+        }, { passive: true });
+        document.documentElement.addEventListener('pointerleave', () => { objX = 0; objY = 0; arrancar(); });
+    }
+
+    // Al bajar por la página la foto se acerca y sube un poco: se siente
+    // que uno "entra" al restaurante.
+    if (profundo) {
+        let pendiente = false;
+        const alScroll = () => {
+            if (pendiente) return;
+            pendiente = true;
+            requestAnimationFrame(() => {
+                const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const p = Math.min(1, window.scrollY / max);
+                profundo.style.transform = `translate3d(0, ${(-p * 50).toFixed(1)}px, 0) scale(${(1 + p * 0.18).toFixed(4)})`;
+                pendiente = false;
+            });
+        };
+        window.addEventListener('scroll', alScroll, { passive: true });
+        alScroll();
+    }
+}
+
+/**
+ * "Así llega tu pedido" (portada). En escritorio la sección queda fija y el
+ * paso activo depende de cuánto has bajado; en celular cambia sola cada 4.5 s.
+ * Tocar un paso lo muestra (en escritorio, baja hasta él con el scroll normal).
+ */
+function initPasos() {
+    const raiz = document.querySelector('[data-pasos]');
+    if (!raiz) return;
+    const pasos = [...raiz.querySelectorAll('[data-paso]')];
+    const escenas = [...raiz.querySelectorAll('[data-escena]')];
+    const riel = raiz.querySelector('[data-pasos-riel]');
+    const url = raiz.querySelector('[data-pasos-url]');
+    const rutas = ['mi-plataforma / restaurantes', 'mi-plataforma / carrito', 'mi-plataforma / mis pedidos'];
+    const escritorio = window.matchMedia('(min-width: 768px)');
+    let activo = -1, timer = null, visible = false;
+
+    const mostrar = (i) => {
+        if (i === activo) return;
+        activo = i;
+        pasos.forEach((li, k) => {
+            const on = k === i;
+            li.classList.toggle('is-activa', on);
+            const texto = li.querySelector('.paso-texto');
+            texto.classList.toggle('is-open', on);
+            texto.inert = !on;
+            li.querySelector('[data-paso-ir]').setAttribute('aria-current', on ? 'step' : 'false');
+        });
+        escenas.forEach((e, k) => e.classList.toggle('is-activa', k === i));
+        if (url) url.textContent = rutas[i] ?? '';
+        if (!escritorio.matches && riel) riel.style.transform = `scaleY(${(i + 1) / pasos.length})`;
+    };
+
+    const rango = () => {
+        const top = raiz.getBoundingClientRect().top + window.scrollY;
+        return { top, recorrido: Math.max(1, raiz.offsetHeight - window.innerHeight) };
+    };
+    const alScroll = () => {
+        if (!escritorio.matches) return;
+        const { top, recorrido } = rango();
+        const p = Math.min(1, Math.max(0, (window.scrollY - top) / recorrido));
+        if (riel) riel.style.transform = `scaleY(${p.toFixed(3)})`;
+        mostrar(Math.min(pasos.length - 1, Math.floor(p * pasos.length)));
+    };
+
+    const siguiente = () => mostrar((activo + 1) % pasos.length);
+    const reloj = () => {
+        clearInterval(timer);
+        if (!escritorio.matches && visible) timer = setInterval(siguiente, 4500);
+    };
+
+    raiz.querySelectorAll('[data-paso-ir]').forEach((b) => b.addEventListener('click', () => {
+        const k = +b.dataset.pasoIr;
+        if (escritorio.matches) {
+            const { top, recorrido } = rango();
+            window.scrollTo({ top: top + ((k + 0.5) / pasos.length) * recorrido, behavior: 'smooth' });
+        } else {
+            mostrar(k);
+            reloj();
+        }
+    }));
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; reloj(); }, { threshold: 0.3 }).observe(raiz);
+    window.addEventListener('scroll', alScroll, { passive: true });
+    escritorio.addEventListener('change', () => { activo = -1; mostrar(0); alScroll(); reloj(); });
+    mostrar(0);
+    alScroll();
+}
+
+/** [data-dibuja]: agrega .dibujado la primera vez que entra en pantalla (curvas SVG). */
+function initDibuja() {
+    const els = document.querySelectorAll('[data-dibuja]');
+    if (!els.length) return;
+    const io = new IntersectionObserver((entradas) => entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('dibujado');
+        io.unobserve(e.target);
+    }), { threshold: 0.4 });
+    els.forEach((el) => io.observe(el));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initHeroLuz();
+    initDibuja();
+    initPasos();
+    initHero3D();
     initEnvioUnico();
     initScrollReveal();
     initCardInteractive();

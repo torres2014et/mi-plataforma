@@ -14,6 +14,19 @@
 </head>
 <body class="font-sans antialiased overflow-x-hidden">
 
+{{-- Foto del restaurante en 3D detrás de TODA la página: fija, se mueve al
+     contrario del mouse, se acerca al bajar y tiene un zoom muy lento
+     (interactions.js → initHero3D). --}}
+<div class="fondo-foto" aria-hidden="true">
+    <div class="fondo-foto-capa" data-scroll-profundo>
+        <div class="fondo-foto-capa" data-profundidad="18">
+            <img class="hero-foto-img" alt="" fetchpriority="high"
+                 src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=75">
+        </div>
+    </div>
+    <div class="fondo-foto-velo"></div>
+</div>
+
 {{-- ══════════════════════════════════════════════
      HEADER
 ══════════════════════════════════════════════ --}}
@@ -47,172 +60,68 @@
 {{-- ══════════════════════════════════════════════
      HERO
 ══════════════════════════════════════════════ --}}
-<section class="relative overflow-hidden bg-zinc-950" data-hero-luz>
+<section class="relative overflow-hidden min-h-[100svh] flex flex-col" data-hero-luz>
     @include('partials.fondo-animado')
+    <?php
+        // Negocios reales para la fila de fotos del hero.
+        $heroRest = \App\Models\Restaurante::where('activo', true)->whereNotNull('imagen')->orderBy('id')->take(5)->get();
+        $heroTotal = \App\Models\Restaurante::where('activo', true)->count();
+    ?>
 
-    <div class="relative max-w-6xl mx-auto px-6 pt-36 pb-20 lg:pt-44">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
+    <div class="relative flex-1 flex flex-col justify-end max-w-6xl w-full mx-auto px-6 pt-32 pb-14 sm:pb-16">
 
-            {{-- Texto --}}
-            <div>
-                <a href="#como-funciona" class="intro-fade inline-flex items-center gap-2 text-[13px] text-zinc-400 border border-white/10 bg-white/[0.03] hover:border-white/20 hover:text-zinc-200 transition-colors rounded-full pl-2 pr-3 py-1 mb-8">
-                    <span class="relative flex h-2 w-2 ml-1">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                    </span>
-                    Entregando ahora en Ubaté, Cundinamarca
-                    <span class="text-zinc-600" aria-hidden="true">→</span>
-                </a>
+        <p class="intro-fade flex items-center gap-3 text-[13px] text-zinc-400 mb-8" style="--d:40ms">
+            <span class="h-px w-8 bg-brand-500" aria-hidden="true"></span>
+            Hecho en Ubaté, Cundinamarca
+        </p>
 
-                <h1 class="font-semibold text-zinc-50 leading-[0.98] mb-6" style="font-size:clamp(2.75rem, 6vw, 5.25rem);letter-spacing:-0.05em">
-                    {{-- Palabra por palabra, saliendo de un desenfoque; retrasos que se acortan. --}}
-                    <span class="block">@foreach(['El', 'sabor', 'de', 'Ubaté,'] as $i => $w)<span class="blur-in" style="--d:{{ [80, 140, 190, 230][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
-                    <span class="block text-zinc-500">@foreach(['en', 'tu', 'puerta.'] as $i => $w)<span class="blur-in" style="--d:{{ [300, 340, 370][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
-                </h1>
+        <h1 class="font-semibold text-zinc-50 leading-[0.92] max-w-5xl" style="font-size:clamp(3rem, 9vw, 7.5rem);letter-spacing:-0.055em">
+            {{-- Palabra por palabra, saliendo de un desenfoque; retrasos que se acortan. --}}
+            <span class="block">@foreach(['El', 'sabor', 'de', 'Ubaté,'] as $i => $w)<span class="blur-in" style="--d:{{ [80, 140, 190, 230][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
+            <span class="block text-zinc-500">@foreach(['en', 'tu', 'puerta.'] as $i => $w)<span class="blur-in" style="--d:{{ [300, 340, 370][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
+        </h1>
 
-                <p class="intro text-zinc-400 text-lg leading-relaxed mb-10 max-w-md" style="--d:260ms;--rise:10px">
-                    Los restaurantes del municipio, sin intermediarios nacionales y con cada pedido en el mapa, en tiempo real.
-                </p>
+        <div class="intro mt-12 sm:mt-16 pt-8 border-t border-white/[0.1] grid gap-8 md:grid-cols-[1fr_auto] md:items-end" style="--d:300ms;--rise:10px">
+            <p class="text-zinc-300 text-lg leading-relaxed max-w-md">
+                Los sabores de la capital lechera, hechos por la gente de aquí. Pide a los negocios de tu pueblo y sigue tu pedido en el mapa hasta la puerta.
+            </p>
 
-                <div class="intro flex flex-wrap items-center gap-3 mb-12" style="--d:340ms;--rise:8px">
-                    <a href="{{ route('register') }}" class="btn-primary px-5 py-2.5">
+            <div class="flex flex-col gap-5 md:items-end">
+                @if($heroRest->isNotEmpty())
+                    <a href="#restaurantes" class="group flex items-center gap-3">
+                        <span class="flex -space-x-2.5">
+                            @foreach($heroRest as $k => $r)
+                                <img src="{{ $r->fotoUrl() }}" alt="{{ $r->nombre }}" loading="lazy"
+                                     class="w-9 h-9 rounded-full object-cover border-2 border-zinc-950 bg-zinc-800 transition-transform duration-200 group-hover:-translate-y-0.5"
+                                     style="transition-delay:{{ $k * 30 }}ms">
+                            @endforeach
+                        </span>
+                        <span class="text-sm text-zinc-400 group-hover:text-zinc-200 transition-colors">
+                            <span class="text-zinc-100 font-medium">{{ $heroTotal }} negocios</span> de Ubaté
+                        </span>
+                    </a>
+                @endif
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('register') }}" class="btn-primary px-6 py-3">
                         Pedir ahora
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </a>
-                    <a href="#negocios" class="btn-secondary px-5 py-2.5">Tengo un negocio</a>
-                </div>
-
-                <div class="intro flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-zinc-500" style="--d:420ms;--rise:6px">
-                    @foreach(['Hamburguesas', 'Pizzas', 'Pollo', 'Asados', 'Bebidas'] as $tag)
-                        <a href="{{ route('register') }}" class="hover:text-zinc-200 transition-colors">{{ $tag }}</a>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- Vista previa del seguimiento --}}
-            <div class="intro hidden sm:block max-w-lg w-full mx-auto lg:max-w-none lg:mx-0" style="--d:200ms;--rise:24px;--dur:800ms">
-                <div class="beam-border rounded-2xl border border-white/[0.08] bg-zinc-900/80 backdrop-blur p-1.5 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-                    <div class="rounded-xl border border-white/[0.06] bg-zinc-950 overflow-hidden">
-                        <div class="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-800"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-800"></span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-800"></span>
-                            </div>
-                            <span class="font-mono text-[11px] text-zinc-600">pedido #47</span>
-                        </div>
-
-                        <div class="p-5 space-y-5">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <p class="text-zinc-500 text-xs">Tu pedido</p>
-                                    <p class="text-zinc-100 font-medium mt-0.5">Combo especial · El Pollo Don Luis</p>
-                                </div>
-                                <span class="badge-green">En camino</span>
-                            </div>
-
-                            <div>
-                                <div class="grid grid-cols-4 gap-1.5">
-                                    @foreach(['Confirmado', 'Preparando', 'En camino', 'Entregado'] as $i => $paso)
-                                        <div>
-                                            <div class="h-1 rounded-full {{ $i < 2 ? 'bg-zinc-300' : ($i === 2 ? 'bg-zinc-800 overflow-hidden' : 'bg-zinc-800') }}">
-                                                @if($i === 2)<div class="intro-bar h-full bg-brand-500 rounded-full" style="width:60%;--d:700ms"></div>@endif
-                                            </div>
-                                            <p class="text-[10px] mt-1.5 {{ $i <= 2 ? 'text-zinc-400' : 'text-zinc-600' }}">{{ $paso }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <div class="h-40 rounded-lg relative overflow-hidden bg-zinc-900 border border-white/[0.05]">
-                                <div class="absolute inset-0" style="background-image:linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px);background-size:22px 22px"></div>
-                                <div class="absolute top-1/2 left-0 right-0 h-px bg-zinc-800"></div>
-                                <div class="absolute left-1/3 top-0 bottom-0 w-px bg-zinc-800"></div>
-                                <div class="absolute left-2/3 top-0 bottom-0 w-px bg-zinc-800"></div>
-                                {{-- Mapa: ruta + moto que la recorre (todo en un SVG sin deformar). --}}
-                                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 420 160" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
-                                    {{-- Ruta pendiente (punteada) --}}
-                                    <path class="intro-draw" style="--d:850ms" d="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80" stroke="#f25c2e" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
-                                    {{-- Tramo ya recorrido: se llena detrás de la moto --}}
-                                    <path d="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80" pathLength="1" stroke="#f25c2e" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1">
-                                        <animate attributeName="stroke-dashoffset" dur="6s" begin="1.6s" repeatCount="indefinite" calcMode="spline"
-                                                 values="1;0;0" keyTimes="0;0.8;1" keySplines="0.65 0 0.35 1;0 0 1 1"/>
-                                        <animate attributeName="opacity" dur="6s" begin="1.6s" repeatCount="indefinite"
-                                                 values="1;1;1;0" keyTimes="0;0.8;0.92;1"/>
-                                    </path>
-                                    {{-- Restaurante (origen) y casa (destino) --}}
-                                    <circle cx="50" cy="96" r="9" fill="#a1a1aa" opacity="0.15"/>
-                                    <circle cx="50" cy="96" r="4.5" fill="#71717a"/>
-                                    <circle cx="370" cy="80" r="9" fill="#fff" opacity="0.12">
-                                        <animate attributeName="r" dur="2s" repeatCount="indefinite" values="7;12;7"/>
-                                        <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.18;0;0.18"/>
-                                    </circle>
-                                    <circle cx="370" cy="80" r="4.5" fill="#f4f4f5"/>
-
-                                    {{-- La moto: sigue la ruta e inclina con la curva (rotate="auto"). --}}
-                                    <g opacity="0">
-                                        <animateMotion dur="6s" begin="1.6s" repeatCount="indefinite" rotate="auto" calcMode="spline"
-                                                       keyPoints="0;1;1" keyTimes="0;0.8;1" keySplines="0.65 0 0.35 1;0 0 1 1"
-                                                       path="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80"/>
-                                        <animate attributeName="opacity" dur="6s" begin="1.6s" repeatCount="indefinite"
-                                                 values="0;1;1;0;0" keyTimes="0;0.05;0.84;0.92;1"/>
-                                        <g transform="scale(1.4)">
-                                        {{-- Líneas de velocidad detrás --}}
-                                        <g stroke="#fff" stroke-linecap="round" stroke-width="1.2">
-                                            <line x1="-26" y1="-5" x2="-17" y2="-5" opacity="0.5">
-                                                <animate attributeName="x1" dur="0.5s" repeatCount="indefinite" values="-24;-30;-24"/>
-                                            </line>
-                                            <line x1="-29" y1="1" x2="-19" y2="1" opacity="0.35">
-                                                <animate attributeName="x1" dur="0.6s" repeatCount="indefinite" values="-27;-33;-27"/>
-                                            </line>
-                                        </g>
-                                        {{-- Cuerpo con un leve rebote, como sobre la calle --}}
-                                        <g>
-                                            <animateTransform attributeName="transform" type="translate" dur="0.42s" repeatCount="indefinite" values="0 0;0 -0.9;0 0"/>
-                                            <circle r="15" fill="#f25c2e" opacity="0.14"/>
-                                            {{-- Ruedas --}}
-                                            <circle cx="-8" cy="5" r="4" fill="#0a0a0b" stroke="#f4f4f5" stroke-width="1.6"/>
-                                            <circle cx="9" cy="5" r="4" fill="#0a0a0b" stroke="#f4f4f5" stroke-width="1.6"/>
-                                            {{-- Caja de domicilios --}}
-                                            <rect x="-14" y="-11" width="9" height="8" rx="1.5" fill="#f25c2e"/>
-                                            {{-- Chasis, asiento y manubrio --}}
-                                            <path d="M -8 5 L -4 0 L 4 0 L 9 5" stroke="#f25c2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                                            <path d="M -6 -2 L 1 -2" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/>
-                                            <path d="M 4 0 L 7 -8 L 10 -8" stroke="#f4f4f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                            {{-- Conductor --}}
-                                            <path d="M -2 -3 L 1 -9 L 6 -7" stroke="#d4d4d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                                            <circle cx="1.5" cy="-12.5" r="2.8" fill="#f25c2e" stroke="#0a0a0b" stroke-width="0.8"/>
-                                        </g>
-                                        </g>
-                                    </g>
-                                </svg>
-                            </div>
-
-                            <div class="flex items-center justify-between pt-1">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-zinc-300 text-xs font-medium">CM</div>
-                                    <div>
-                                        <p class="text-zinc-200 text-sm font-medium leading-none">Carlos M.</p>
-                                        <p class="text-zinc-500 text-xs mt-1">Domiciliario · moto</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <p class="font-mono text-zinc-100 text-sm">8 min</p>
-                                    <p class="text-zinc-600 text-[11px]">llega aprox.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <a href="#negocios" class="btn-secondary px-6 py-3">Tengo un negocio</a>
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- Señal para bajar --}}
+    <a href="#como-funciona" class="intro-fade hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors" style="--d:700ms" aria-label="Bajar a Así llega tu pedido">
+        <span class="baja-linea block w-px h-9 bg-white/15 overflow-hidden"><span class="block w-full h-1/2 bg-zinc-300"></span></span>
+    </a>
 </section>
 
 {{-- ══════════════════════════════════════════════
      STATS BAR
 ══════════════════════════════════════════════ --}}
-<section class="border-y border-white/[0.07] bg-zinc-950">
+<section class="border-y border-white/[0.07] bg-zinc-950/55 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-6">
         <div class="grid grid-cols-2 md:grid-cols-4 md:divide-x divide-white/[0.07]">
             @php($numRest = \App\Models\Restaurante::where('activo', true)->count())
@@ -234,7 +143,7 @@
 {{-- ══════════════════════════════════════════════
      RESTAURANTES DESTACADOS
 ══════════════════════════════════════════════ --}}
-<section id="restaurantes" class="bg-zinc-950 py-24 px-6">
+<section id="restaurantes" class="py-24 px-6">
     <div class="max-w-7xl mx-auto">
 
         <div class="flex items-end justify-between mb-4" data-reveal>
@@ -370,37 +279,170 @@
 </section>
 
 {{-- ══════════════════════════════════════════════
-     CÓMO FUNCIONA
+     CÓMO FUNCIONA — un pedido de principio a fin.
+     Izquierda: los tres pasos. Derecha: una pantalla que muestra cada paso
+     con restaurantes y platos reales. En escritorio avanza con el scroll
+     (la sección queda fija mientras bajas); en celular cambia sola.
+     interactions.js → initPasos
 ══════════════════════════════════════════════ --}}
-<section id="como-funciona" class="bg-zinc-950 py-24 px-6 border-y border-white/[0.07]">
-    <div class="max-w-6xl mx-auto">
-        <div class="text-center mb-16" data-reveal>
-            <p class="text-zinc-500 text-sm font-mono mb-3">Sin complicaciones</p>
-            <h2 class="text-4xl sm:text-5xl font-semibold text-zinc-50 mt-2">Pide en 3 pasos</h2>
-        </div>
+<?php
+    // Bloque PHP normal (no la directiva de Blade): choca con las directivas de una línea de más arriba.
+    $pasoRest = \App\Models\Restaurante::where('activo', true)->orderBy('id')->take(4)->get();
+    $pasoElegido = $pasoRest->first();
+    $pasoPlatos = $pasoElegido
+        ? $pasoElegido->productosDisponibles()->orderBy('id')->take(3)->get(['id', 'nombre', 'precio'])
+        : collect();
+    $pasoSubtotal = $pasoPlatos->sum('precio');
+    $pasoDomicilio = (float) ($pasoElegido->costo_domicilio ?? 0);
+    $pasos = [
+        ['Elige el restaurante', 'Busca entre los negocios de Ubaté y mira su menú con los precios de siempre.'],
+        ['Arma tu pedido', 'Agrega los platos, revisa el total y confirma la dirección de entrega.'],
+        ['Recíbelo en la puerta', 'Un domiciliario del municipio lo lleva. Lo ves avanzar en el mapa.'],
+    ];
+?>
+<section id="como-funciona" class="relative bg-zinc-950/45 backdrop-blur-sm border-y border-white/[0.07]" data-pasos>
+    <div class="md:h-[250vh]">
+        <div class="md:sticky md:top-0 md:h-screen flex items-center px-6 py-24 md:py-0">
+            <div class="max-w-6xl mx-auto w-full grid md:grid-cols-[1fr_1.05fr] gap-12 md:gap-20 items-center">
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {{-- Connector --}}
-            <div class="hidden md:block absolute top-14 left-[34%] right-[34%] h-px bg-gradient-to-r from-transparent via-brand-500/25 to-transparent z-0 pointer-events-none"></div>
+                {{-- Pasos --}}
+                <div>
+                    <h2 class="text-4xl sm:text-5xl font-semibold text-zinc-50 leading-[1.05]" style="letter-spacing:-0.035em" data-reveal>
+                        Así llega<br><span class="text-zinc-500">tu pedido.</span>
+                    </h2>
 
-            @foreach([
-                ['1', 'Elige tu restaurante', 'Explora los negocios de Ubaté, su menú y precios directos sin intermediarios.', 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-                ['2', 'Haz tu pedido',        'Agrega lo que quieras, confirma tu dirección. Todo en menos de 2 minutos.',         'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
-                ['3', 'Recíbelo en casa',     'Un domiciliario local lo lleva a tu puerta. Síguelo en tiempo real.',                'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
-            ] as [$num, $title, $desc, $path])
-                <div class="relative z-10 card p-8 text-center group hover:-translate-y-1 transition-all duration-300" data-reveal data-reveal-delay="{{ [1 => 70, 2 => 130, 3 => 180][(int) $num] }}">
-                    <div class="relative mb-6 flex justify-center">
-                        <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/[0.08] flex items-center justify-center">
-                            <svg class="w-7 h-7 text-zinc-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $path }}"/>
-                            </svg>
-                        </div>
-                        <div class="absolute -top-3 -right-1 w-7 h-7 bg-zinc-950 text-zinc-400 font-mono rounded-full flex items-center justify-center text-xs border border-white/15">{{ $num }}</div>
-                    </div>
-                    <h3 class="font-semibold text-zinc-100 text-xl mb-3">{{ $title }}</h3>
-                    <p class="text-zinc-500 text-base leading-relaxed">{{ $desc }}</p>
+                    <ol class="mt-10 relative">
+                        {{-- Riel con el avance --}}
+                        <span class="absolute left-[7px] top-2 bottom-2 w-px bg-white/[0.08]" aria-hidden="true"></span>
+                        <span data-pasos-riel class="absolute left-[7px] top-2 bottom-2 w-px bg-brand-500 origin-top" style="transform:scaleY(0)" aria-hidden="true"></span>
+
+                        @foreach($pasos as $i => [$titulo, $texto])
+                            <li class="relative pl-10 paso" data-paso="{{ $i }}">
+                                <span class="paso-punto absolute left-0 top-[1.15rem] w-[15px] h-[15px] rounded-full border border-white/20 bg-zinc-950" aria-hidden="true"></span>
+                                <button type="button" class="paso-boton block w-full text-left py-3.5 focus-visible:outline-none" data-paso-ir="{{ $i }}">
+                                    <span class="paso-titulo block text-2xl sm:text-[28px] font-semibold tracking-tight">{{ $titulo }}</span>
+                                    <span class="collapse-rows paso-texto">
+                                        <span class="block overflow-hidden">
+                                            <span class="block text-zinc-400 text-base leading-relaxed pt-2 max-w-sm">{{ $texto }}</span>
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ol>
                 </div>
-            @endforeach
+
+                {{-- Pantalla --}}
+                <div class="relative" data-reveal="fade">
+                    <div class="pasos-pantalla relative mx-auto max-w-[26rem] rounded-2xl border border-white/[0.09] bg-zinc-950/85 backdrop-blur-xl shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] overflow-hidden">
+                        <div class="flex items-center gap-1.5 px-4 h-10 border-b border-white/[0.06]">
+                            <span class="w-2 h-2 rounded-full bg-zinc-700"></span><span class="w-2 h-2 rounded-full bg-zinc-700"></span><span class="w-2 h-2 rounded-full bg-zinc-700"></span>
+                            <span data-pasos-url class="ml-3 text-[11px] font-mono text-zinc-500 truncate">mi-plataforma / restaurantes</span>
+                        </div>
+
+                        <div class="relative h-[25rem]">
+
+                            {{-- Escena 1: elegir --}}
+                            <div class="escena p-5" data-escena="0">
+                                <div class="flex items-center gap-2 h-10 px-3 rounded-lg bg-zinc-900 border border-white/[0.07] text-sm text-zinc-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+                                    <span class="escena-escribe">Pollo, pizza, asados…</span>
+                                </div>
+                                <ul class="mt-4 space-y-2">
+                                    @foreach($pasoRest as $k => $r)
+                                        <li class="escena-item flex items-center gap-3 p-2.5 rounded-xl border {{ $pasoElegido && $r->id === $pasoElegido->id ? 'escena-elegido border-white/[0.07]' : 'border-transparent' }}" style="--i:{{ $k }}">
+                                            @if($r->fotoUrl())
+                                                <img src="{{ $r->fotoUrl() }}" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-cover bg-zinc-800">
+                                            @else
+                                                <span class="w-11 h-11 rounded-lg bg-zinc-800"></span>
+                                            @endif
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block text-zinc-100 text-sm font-medium truncate">{{ $r->nombre }}</span>
+                                                <span class="block text-zinc-500 text-xs mt-0.5">{{ max(5, ($r->tiempo_entrega_min ?? 30) - 5) }}–{{ ($r->tiempo_entrega_min ?? 30) + 5 }} min · {{ (float) $r->costo_domicilio > 0 ? 'Domicilio $'.number_format($r->costo_domicilio, 0, ',', '.') : 'Domicilio gratis' }}</span>
+                                            </span>
+                                            @if($pasoElegido && $r->id === $pasoElegido->id)
+                                                <span class="escena-check w-6 h-6 rounded-full bg-brand-500 flex items-center justify-center shrink-0">
+                                                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                </span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+
+                            {{-- Escena 2: pedir --}}
+                            <div class="escena p-5 flex flex-col" data-escena="1">
+                                <p class="text-zinc-500 text-xs">Tu pedido en</p>
+                                <p class="text-zinc-100 font-medium">{{ $pasoElegido->nombre ?? 'Tu restaurante' }}</p>
+                                <ul class="mt-4 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+                                    @foreach($pasoPlatos as $k => $plato)
+                                        <li class="escena-item flex items-center justify-between gap-3 py-3 text-sm" style="--i:{{ $k }}">
+                                            <span class="flex items-center gap-2.5 min-w-0">
+                                                <span class="w-5 h-5 rounded bg-zinc-800 text-zinc-300 text-[11px] font-mono flex items-center justify-center shrink-0">1</span>
+                                                <span class="text-zinc-200 truncate">{{ $plato->nombre }}</span>
+                                            </span>
+                                            <span class="font-mono text-zinc-400 shrink-0">${{ number_format($plato->precio, 0, ',', '.') }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                <dl class="mt-4 space-y-1.5 text-sm">
+                                    <div class="flex justify-between text-zinc-500"><dt>Subtotal</dt><dd class="font-mono">${{ number_format($pasoSubtotal, 0, ',', '.') }}</dd></div>
+                                    <div class="flex justify-between text-zinc-500"><dt>Domicilio</dt><dd class="font-mono">{{ $pasoDomicilio > 0 ? '$'.number_format($pasoDomicilio, 0, ',', '.') : 'Gratis' }}</dd></div>
+                                    <div class="flex justify-between text-zinc-100 font-medium pt-1.5"><dt>Total</dt><dd class="font-mono">${{ number_format($pasoSubtotal + $pasoDomicilio, 0, ',', '.') }}</dd></div>
+                                </dl>
+                                <div class="mt-auto">
+                                    <p class="text-zinc-500 text-xs mb-2 flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                        Entregar en tu dirección
+                                    </p>
+                                    <span class="escena-boton btn-primary w-full justify-center">Confirmar pedido</span>
+                                </div>
+                            </div>
+
+                            {{-- Escena 3: recibir --}}
+                            <div class="escena p-5 flex flex-col" data-escena="2">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-zinc-500 text-xs">Pedido de {{ $pasoElegido->nombre ?? 'tu restaurante' }}</p>
+                                        <p class="text-zinc-100 font-medium">Va en camino</p>
+                                    </div>
+                                    <span class="badge-blue">En camino</span>
+                                </div>
+                                <div class="relative mt-4 flex-1 rounded-xl overflow-hidden bg-zinc-900 border border-white/[0.06]">
+                                    <div class="absolute inset-0" style="background-image:linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px);background-size:22px 22px"></div>
+                                    <?php $pasoRuta = 'M 40 196 C 110 196 100 120 170 116 S 250 160 290 110 S 300 60 330 52'; ?>
+                                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 370 240" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+                                        <path d="{{ $pasoRuta }}" stroke="#f25c2e" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                        <path d="{{ $pasoRuta }}" pathLength="1" stroke="#f25c2e" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1">
+                                            <animate attributeName="stroke-dashoffset" dur="7s" repeatCount="indefinite" calcMode="spline" values="1;0;0" keyTimes="0;0.8;1" keySplines="0.45 0 0.55 1;0 0 1 1"/>
+                                        </path>
+                                        <g transform="translate(40 196)">
+                                            <rect x="-12" y="-21" width="24" height="19" rx="1.5" fill="#1c1c20" stroke="#52525b"/>
+                                            <path d="M -14 -22 L 14 -22 L 12 -15 L -12 -15 Z" fill="#f25c2e"/>
+                                            <rect x="-2.5" y="-10" width="5" height="8" rx="1" fill="#0a0a0b"/>
+                                        </g>
+                                        <g transform="translate(330 52)">
+                                            <rect x="-10" y="-12" width="20" height="12" rx="1" fill="#1c1c20" stroke="#a1a1aa"/>
+                                            <path d="M -13 -11 L 0 -22 L 13 -11" stroke="#f4f4f5" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                                            <rect x="-2.5" y="-7.5" width="5" height="7.5" rx="0.6" fill="#0a0a0b"/>
+                                        </g>
+                                        <g opacity="0">
+                                            <animateMotion dur="7s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1;1" keyTimes="0;0.8;1" keySplines="0.45 0 0.55 1;0 0 1 1" path="{{ $pasoRuta }}"/>
+                                            <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;0.04;0.8;0.88;1"/>
+                                            @include('partials.moto-svg', ['escala' => 1.2])
+                                        </g>
+                                    </svg>
+                                </div>
+                                <div class="flex items-center justify-between pt-4">
+                                    <p class="text-zinc-400 text-sm">Domiciliario de Ubaté · moto</p>
+                                    <p class="font-mono text-zinc-100 text-sm">{{ $pasoElegido->tiempo_entrega_min ?? 30 }} min</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -408,7 +450,7 @@
 {{-- ══════════════════════════════════════════════
      TESTIMONIOS
 ══════════════════════════════════════════════ --}}
-<section class="bg-zinc-950 py-24 px-6">
+<section class="py-24 px-6">
     <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14" data-reveal>
             <p class="text-zinc-500 text-sm font-mono mb-3">Lo que dicen</p>
@@ -461,87 +503,103 @@
 {{-- ══════════════════════════════════════════════
      PARA NEGOCIOS
 ══════════════════════════════════════════════ --}}
-<section id="negocios" class="bg-zinc-950 py-24 px-6 overflow-hidden border-y border-white/[0.07]">
+<section id="negocios" class="bg-zinc-950/45 backdrop-blur-sm py-24 px-6 overflow-hidden border-y border-white/[0.07]">
     <div class="max-w-6xl mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
-            {{-- Dashboard mockup (pure CSS) --}}
+            {{-- Vista de ejemplo del panel del restaurante (con el nombre y los platos
+                 reales del primer negocio). Llega un pedido nuevo cada pocos segundos. --}}
+            <?php
+                $panelRest = \App\Models\Restaurante::where('activo', true)->orderBy('id')->first();
+                $panelPlatos = $panelRest
+                    ? $panelRest->productosDisponibles()->orderBy('id')->take(3)->get(['nombre', 'precio'])
+                    : collect();
+                $panelSemana = [38, 52, 44, 63, 58, 81, 72];
+                $pts = collect($panelSemana)->map(fn ($v, $i) => [round($i * (300 / 6), 1), round(96 - $v, 1)]);
+                $panelLinea = 'M ' . $pts->map(fn ($p) => $p[0] . ' ' . $p[1])->implode(' L ');
+                $panelArea = $panelLinea . ' L 300 110 L 0 110 Z';
+                $ultimo = $pts->last();
+            ?>
             <div class="relative order-2 lg:order-1" data-reveal data-reveal-delay="120">
-                
-                <div class="relative bg-zinc-900 border border-white/10 rounded-xl overflow-hidden shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-                    {{-- Window chrome --}}
-                    <div class="bg-zinc-950 px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between">
+                <div class="relative rounded-2xl border border-white/[0.09] bg-zinc-950/85 backdrop-blur-xl overflow-hidden shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+                    <div class="flex items-center justify-between px-5 h-11 border-b border-white/[0.06]">
                         <div class="flex items-center gap-1.5">
-                            <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
-                            <div class="w-3 h-3 rounded-full bg-yellow-500/70"></div>
-                            <div class="w-3 h-3 rounded-full bg-green-500/70"></div>
+                            <span class="w-2 h-2 rounded-full bg-zinc-700"></span><span class="w-2 h-2 rounded-full bg-zinc-700"></span><span class="w-2 h-2 rounded-full bg-zinc-700"></span>
+                            <span class="ml-3 text-[11px] font-mono text-zinc-500 truncate">panel / {{ \Illuminate\Support\Str::slug($panelRest->nombre ?? 'mi-restaurante') }}</span>
                         </div>
-                        <span class="text-zinc-600 text-xs font-medium">Panel del restaurante — BurgerHouse</span>
-                        <div class="flex items-center gap-1.5">
-                            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                            <span class="text-green-400 text-[11px] font-bold">En vivo</span>
-                        </div>
+                        <span class="text-[11px] text-zinc-600">Vista de ejemplo</span>
                     </div>
 
-                    <div class="p-5 space-y-4">
-                        {{-- Stat grid --}}
-                        <div class="grid grid-cols-3 gap-3">
-                            @foreach([
-                                ['24',    'Pedidos hoy',  'from-brand-600 to-orange-500'],
-                                ['$180K', 'Ingresos',     'from-purple-700 to-violet-600'],
-                                ['4.9★',  'Rating',       'from-emerald-700 to-teal-600'],
-                            ] as [$v, $l, $g])
-                            <div class="bg-zinc-950 border border-white/[0.07] rounded-lg p-4">
-                                <p class="font-mono text-zinc-100 text-xl leading-none">{{ $v }}</p>
-                                <p class="text-white/55 text-[11px] mt-1.5 font-semibold">{{ $l }}</p>
+                    <div class="p-6">
+                        {{-- Ventas + curva de la semana --}}
+                        <div class="flex items-end justify-between gap-4">
+                            <div>
+                                <p class="text-zinc-500 text-xs">Ventas de la semana</p>
+                                <p class="font-mono text-zinc-50 text-3xl mt-1 tracking-tight">$1.240.000</p>
                             </div>
+                            <div class="flex gap-6 text-right">
+                                <div><p class="font-mono text-zinc-100 text-lg leading-none">86</p><p class="text-zinc-500 text-[11px] mt-1">pedidos</p></div>
+                                <div><p class="font-mono text-zinc-100 text-lg leading-none">31 min</p><p class="text-zinc-500 text-[11px] mt-1">entrega prom.</p></div>
+                            </div>
+                        </div>
+
+                        <svg class="panel-curva mt-5 w-full h-28 overflow-visible" viewBox="0 0 300 110" preserveAspectRatio="none" fill="none" data-dibuja aria-hidden="true">
+                            <defs>
+                                <linearGradient id="panelRelleno" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#f25c2e" stop-opacity="0.14"/>
+                                    <stop offset="1" stop-color="#f25c2e" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            @foreach([28, 56, 84] as $gy)
+                                <path d="M0 {{ $gy }} H300" stroke="#ffffff" stroke-opacity="0.05" vector-effect="non-scaling-stroke"/>
                             @endforeach
+                            <path class="panel-area" d="{{ $panelArea }}" fill="url(#panelRelleno)"/>
+                            <path class="panel-linea" d="{{ $panelLinea }}" pathLength="1" stroke="#f25c2e" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                        <div class="relative">
+                            <span class="panel-punto absolute w-2.5 h-2.5 rounded-full bg-brand-500 border-2 border-zinc-950" style="right:-5px;top:-{{ round((110 - $ultimo[1]) / 110 * 112 + 5) }}px"></span>
+                        </div>
+                        <div class="flex justify-between mt-2 text-[10px] text-zinc-600 font-mono">
+                            @foreach(['L','M','X','J','V','S','D'] as $d)<span>{{ $d }}</span>@endforeach
                         </div>
 
-                        {{-- Bar chart --}}
-                        <div class="bg-white/[0.03] border border-white/[0.05] rounded-2xl p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-zinc-400 text-xs font-semibold">Pedidos esta semana</span>
-                                <span class="text-brand-400 text-xs font-black">+24% ↑</span>
-                            </div>
-                            <div class="flex items-end gap-1.5 h-14">
-                                @foreach([35,55,40,70,60,85,75] as $i => $h)
-                                <div class="flex-1 rounded-t-md" style="height:{{ $h }}%;background:{{ $i === 5 ? '#f25c2e' : 'rgba(255,255,255,0.07)' }}"></div>
-                                @endforeach
-                            </div>
-                            <div class="flex mt-2">
-                                @foreach(['L','M','X','J','V','S','D'] as $d)
-                                <span class="text-zinc-700 text-[10px] flex-1 text-center font-medium">{{ $d }}</span>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        {{-- Orders list --}}
-                        <div class="space-y-2">
-                            @foreach([
-                                ['Combo 2x1',           '$28.000', 'Preparando', 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20'],
-                                ['Hamburguesa clásica', '$15.000', 'Confirmado', 'text-blue-400 bg-blue-400/10 border-blue-400/20'],
-                            ] as [$name, $price, $status, $cls])
-                            <div class="flex items-center justify-between bg-zinc-800/40 border border-white/[0.04] rounded-xl px-4 py-3">
-                                <div>
-                                    <p class="text-white text-xs font-bold">{{ $name }}</p>
-                                    <p class="text-zinc-600 text-[10px] mt-0.5">Hace 3 min</p>
+                        {{-- Pedidos: llega uno nuevo arriba, en bucle --}}
+                        <div class="mt-6 border-t border-white/[0.06]">
+                            @if($panelPlatos->isNotEmpty())
+                                <div class="panel-nuevo grid">
+                                    <div class="overflow-hidden min-h-0">
+                                        <div class="flex items-center justify-between gap-3 py-3 border-b border-white/[0.06]">
+                                            <div class="min-w-0 flex items-center gap-3">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"></span>
+                                                <div class="min-w-0">
+                                                    <p class="text-zinc-100 text-sm truncate">Nuevo pedido · {{ $panelPlatos->first()->nombre }}</p>
+                                                    <p class="text-zinc-500 text-[11px] mt-0.5">Ahora mismo</p>
+                                                </div>
+                                            </div>
+                                            <span class="badge-orange shrink-0">Pendiente</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="flex items-center gap-3">
-                                    <span class="text-zinc-200 text-xs font-black">{{ $price }}</span>
-                                    <span class="text-[10px] font-bold px-2 py-1 rounded-full border {{ $cls }}">{{ $status }}</span>
+                            @endif
+                            @foreach($panelPlatos->skip(1) as $k => $plato)
+                                <div class="flex items-center justify-between gap-3 py-3 border-b border-white/[0.06] last:border-0">
+                                    <div class="min-w-0">
+                                        <p class="text-zinc-300 text-sm truncate">{{ $plato->nombre }}</p>
+                                        <p class="text-zinc-600 text-[11px] mt-0.5">Hace {{ $k === 1 ? 4 : 12 }} min</p>
+                                    </div>
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <span class="font-mono text-zinc-400 text-sm">${{ number_format($plato->precio, 0, ',', '.') }}</span>
+                                        <span class="{{ $k === 1 ? 'badge-orange' : 'badge-blue' }}">{{ $k === 1 ? 'Preparando' : 'En camino' }}</span>
+                                    </div>
                                 </div>
-                            </div>
                             @endforeach
                         </div>
                     </div>
                 </div>
 
-                {{-- Floating savings badge --}}
-                <div class="absolute -top-5 -left-5 bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-zinc-100">
-                    <p class="text-[11px] font-semibold opacity-75">Ahorras vs. apps nacionales</p>
-                    <p class="text-2xl font-black leading-tight">~30%</p>
-                    <p class="text-[11px] opacity-60">en comisiones</p>
+                {{-- Nota flotante --}}
+                <div class="absolute -bottom-6 -right-3 sm:-right-6 rounded-xl border border-white/10 bg-zinc-900/90 backdrop-blur-md px-4 py-3 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)]">
+                    <p class="flex items-center gap-2 text-zinc-100 text-sm font-medium"><span class="h-px w-5 bg-brand-500"></span>Cada venta se queda en Ubaté</p>
                 </div>
             </div>
 
@@ -553,7 +611,7 @@
                     <span class="text-gradient">sin pagar fortunas</span>
                 </h2>
                 <p class="text-zinc-500 text-lg leading-relaxed mb-8">
-                    Las plataformas nacionales cobran hasta el 30% por pedido. Con Mi Plataforma controlás tus precios, tu menú y tu logística — directamente.
+                    Tus clientes ya te conocen: ahora te encuentran desde el celular. Tú manejas tus precios, tu menú y tus domicilios, y cada venta se queda en el pueblo.
                 </p>
 
                 <div class="space-y-4 mb-10">
@@ -586,7 +644,7 @@
 {{-- ══════════════════════════════════════════════
      CTA FINAL
 ══════════════════════════════════════════════ --}}
-<section class="relative py-28 px-6 overflow-hidden bg-zinc-950">
+<section class="relative py-28 px-6 overflow-hidden">
     {{-- Background atmosphere --}}
     <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(242,92,46,0.10) 0%,transparent 70%)"></div>
     <div class="absolute inset-0 pointer-events-none" style="background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,0.03) 1px,transparent 0);background-size:32px 32px"></div>
@@ -620,7 +678,7 @@
 {{-- ══════════════════════════════════════════════
      FOOTER
 ══════════════════════════════════════════════ --}}
-<footer class="bg-zinc-950 px-6 pt-16 pb-8 border-t border-white/[0.07]">
+<footer class="bg-zinc-950/80 backdrop-blur-md px-6 pt-16 pb-8 border-t border-white/[0.07]">
     <div class="max-w-7xl mx-auto">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/[0.07]">
 
@@ -633,7 +691,7 @@
                     </div>
                 </div>
                 <p class="text-zinc-700 text-base leading-relaxed max-w-xs">
-                    La primera plataforma de domicilios diseñada para los negocios y clientes de Ubaté, Cundinamarca. Sin intermediarios nacionales.
+                    La plataforma de domicilios hecha en Ubaté, Cundinamarca, para los negocios y las familias del pueblo.
                 </p>
             </div>
 
