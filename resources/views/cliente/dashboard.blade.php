@@ -18,22 +18,11 @@
     </x-slot>
 
     <style>
-        @keyframes heroFloat   { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-18px) rotate(6deg); } }
-        @keyframes heroDrift1  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px,20px) scale(1.12); } }
-        @keyframes heroDrift2  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(26px,-22px) scale(1.15); } }
-        @keyframes heroDrift3  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,24px) scale(1.1); } }
         @keyframes heroPulse   { 0%,100% { opacity:1; } 50% { opacity:.35; } }
 
-        .hero-bg    { background: linear-gradient(135deg,#1c0f09 0%,#0d0d0f 52%,#190a16 100%); }
-        .hero-orb   { position:absolute; border-radius:9999px; filter: blur(64px); pointer-events:none; }
-        .hero-orb-1 { width:300px; height:300px; background:#F25C2E; opacity:.55; top:-90px; right:-30px; animation: heroDrift1 15s ease-in-out infinite; }
-        .hero-orb-2 { width:240px; height:240px; background:#c2410c; opacity:.45; bottom:-110px; left:8%;  animation: heroDrift2 19s ease-in-out infinite; }
-        .hero-orb-3 { width:220px; height:220px; background:#7c3aed; opacity:.32; top:24%;  left:42%;    animation: heroDrift3 22s ease-in-out infinite; }
-        .hero-emoji { position:absolute; font-size:1.55rem; opacity:.85; filter: drop-shadow(0 8px 12px rgba(0,0,0,.45)); animation: heroFloat 6s ease-in-out infinite; pointer-events:none; }
-        @media (min-width:640px) { .hero-emoji { font-size:2.1rem; opacity:.9; } }
+        .hero-bg { background:#131315; }
         .hero-dot   { animation: heroPulse 1.8s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-            .hero-orb, .hero-emoji, .hero-dot { animation: none !important; }
         }
     </style>
 
@@ -41,28 +30,21 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             {{-- ── Hero ─────────────────────────────────────────── --}}
-            <div class="intro relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl" style="--rise:22px; --dur:700ms">
+            <div class="intro relative overflow-hidden rounded-xl border border-white/[0.07]" style="--rise:22px; --dur:700ms">
                 <div class="hero-bg absolute inset-0"></div>
-                <div class="hero-orb hero-orb-1"></div>
-                <div class="hero-orb hero-orb-2"></div>
-                <div class="hero-orb hero-orb-3"></div>
                 {{-- textura de puntos --}}
-                <div class="absolute inset-0 opacity-[0.04]" style="background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:22px 22px"></div>
 
                 {{-- emojis flotantes (decorativos) --}}
-                <span class="hero-emoji hidden sm:block" style="left:80%;top:16%;animation-delay:0s" aria-hidden="true">🍔</span>
-                <span class="hero-emoji hidden sm:block" style="left:90%;top:54%;animation-delay:1.1s" aria-hidden="true">🍕</span>
-                <span class="hero-emoji hidden sm:block" style="left:72%;top:78%;animation-delay:2.2s" aria-hidden="true">🌮</span>
 
                 <div class="relative z-10 p-8 sm:p-11 max-w-xl">
-                    <span class="intro-fade inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.15em] text-brand-300 bg-brand-500/10 border border-brand-500/25 px-3 py-1.5 rounded-full" style="--d:150ms">
+                    <span class="intro-fade inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full" style="--d:150ms">
                         <span class="hero-dot w-1.5 h-1.5 rounded-full bg-brand-400"></span>
                         Domicilios en Ubaté
                     </span>
 
                     <h3 class="mt-5 text-4xl sm:text-5xl font-black text-white leading-[1.05] tracking-tight">
                         <span class="intro-mask"><span class="intro-line" style="--d:220ms">El sabor de Ubaté,</span></span>
-                        <span class="intro-mask"><span class="intro-line" style="--d:320ms"><span class="text-gradient">en tu puerta</span> 🛵</span></span>
+                        <span class="intro-mask"><span class="intro-line" style="--d:320ms"><span class="text-gradient">en tu puerta</span></span></span>
                     </h3>
 
                     <p class="intro text-white/55 text-sm sm:text-base mt-4 leading-relaxed max-w-md" style="--d:420ms">
@@ -78,10 +60,10 @@
                             </span>
                         @endif
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-300 bg-brand-500/10 border border-brand-500/20 px-3 py-1.5 rounded-full">
-                            🏪 {{ $totalRestaurantes }} {{ $totalRestaurantes === 1 ? 'negocio local' : 'negocios locales' }}
+                            {{ $totalRestaurantes }} {{ $totalRestaurantes === 1 ? 'negocio local' : 'negocios locales' }}
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-300 bg-blue-500/10 border border-blue-500/20 px-3 py-1.5 rounded-full">
-                            ⚡ Seguimiento en vivo
+                            Seguimiento en vivo
                         </span>
                     </div>
 
@@ -119,7 +101,7 @@
                             </span>
                         @endif
                         <div class="flex-1 min-w-0">
-                            <p class="text-[11px] font-black uppercase tracking-widest text-brand-400">Tu pedido va en curso</p>
+                            <p class="text-[11px] font-black text-brand-400">Tu pedido va en curso</p>
                             <p class="font-black text-white mt-0.5 truncate">
                                 {{ $pedidoActivo->restaurante->nombre ?? 'Restaurante' }}
                                 <span class="text-zinc-500 font-semibold">· #{{ $pedidoActivo->id }}</span>
@@ -172,7 +154,7 @@
             {{-- ── Volver a pedir ───────────────────────────────── --}}
             @if($repetir->isNotEmpty())
                 <div>
-                    <h3 class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4" data-reveal="fade">Volver a pedir</h3>
+                    <h3 class="text-xs font-black text-zinc-500 mb-4" data-reveal="fade">Volver a pedir</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         @foreach($repetir as $r)
                             <a href="{{ route('cliente.restaurantes.show', $r) }}"
@@ -200,7 +182,7 @@
             @if($sugeridos->isNotEmpty())
                 <div>
                     <div class="flex items-center justify-between mb-4" data-reveal="fade">
-                        <h3 class="text-xs font-black text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                        <h3 class="text-xs font-black text-zinc-500 flex items-center gap-2">
                             @if($abiertos->isNotEmpty())
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 Abiertos ahora
@@ -252,13 +234,13 @@
 
             {{-- ── Acceso rápido ────────────────────────────────── --}}
             <div>
-                <h3 class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4" data-reveal="fade">Acceso rápido</h3>
+                <h3 class="text-xs font-black text-zinc-500 mb-4" data-reveal="fade">Acceso rápido</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
                     <a href="{{ route('cliente.restaurantes.index') }}"
                        data-reveal data-reveal-delay="0"
                        class="card p-5 flex items-center gap-4 group hover:-translate-y-0.5">
-                        <div class="w-12 h-12 bg-gradient-to-br from-brand-400 to-brand-600 rounded-xl flex items-center justify-center text-white shadow-brand-sm shrink-0
+                        <div class="w-12 h-12 bg-brand-500 rounded-xl flex items-center justify-center text-white shadow-brand-sm shrink-0
                                     group-hover:scale-110 transition-transform duration-200">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconoTienda }}"/>
@@ -276,7 +258,7 @@
                     <a href="{{ route('cliente.pedidos.index') }}"
                        data-reveal data-reveal-delay="60"
                        class="card p-5 flex items-center gap-4 group hover:-translate-y-0.5">
-                        <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0
+                        <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0
                                     group-hover:scale-110 transition-transform duration-200">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
@@ -295,7 +277,7 @@
                     <a href="{{ $pedidoActivo ? route('cliente.pedidos.show', $pedidoActivo) : route('cliente.pedidos.index') }}"
                        data-reveal data-reveal-delay="110"
                        class="card p-5 flex items-center gap-4 group hover:-translate-y-0.5">
-                        <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0
+                        <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0
                                     group-hover:scale-110 transition-transform duration-200">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>

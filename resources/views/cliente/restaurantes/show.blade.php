@@ -37,7 +37,7 @@
                 <img src="{{ $restaurante->fotoUrl() }}"
                      alt="{{ $restaurante->nombre }}" class="w-full h-full object-cover menu-kenburns">
             @else
-                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-100 to-amber-200">
+                <div class="w-full h-full flex items-center justify-center bg-zinc-800">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="0.75" stroke="currentColor" class="w-40 h-40 text-brand-300/40">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z"/>
                     </svg>
@@ -115,7 +115,7 @@
 
             @if($productos->isEmpty())
                 <div class="card p-12 text-center">
-                    <div class="w-16 h-16 bg-gradient-to-br from-zinc-800 to-zinc-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <div class="w-16 h-16 bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-zinc-500">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"/>
                         </svg>
@@ -150,7 +150,7 @@
                                 <button type="button" @click="ir('cat-{{ $loop->index }}')" data-chip="cat-{{ $loop->index }}"
                                         x-show="hayEn(@js($items->map(fn ($p) => $p->nombre . ' ' . $p->descripcion)->all()))"
                                         :class="activa === 'cat-{{ $loop->index }}'
-                                                ? 'bg-brand-500 text-white shadow-brand-sm'
+                                                ? 'bg-zinc-100 text-zinc-900'
                                                 : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200'"
                                         class="shrink-0 px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-colors">
                                     {{ $categoria ?: 'Otros' }}
@@ -182,7 +182,7 @@
                                          x-show="coincide(@js($producto->nombre . ' ' . $producto->descripcion))"
                                          @click="abrirSheet({ id: {{ $producto->id }}, nombre: {{ json_encode($producto->nombre) }}, precio: {{ $producto->precio }}, descripcion: {{ json_encode($producto->descripcion ?? '') }}, imagen: {{ json_encode($producto->fotoUrl() ?? '') }} })"
                                          :class="justAdded === {{ $producto->id }} ? 'ring-2 ring-brand-500/60 shadow-brand' : ''">
-                                        <div class="w-20 h-20 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 shrink-0 flex items-center justify-center">
+                                        <div class="w-20 h-20 rounded-xl overflow-hidden bg-zinc-800 shrink-0 flex items-center justify-center">
                                             @if($producto->imagen)
                                                 <img src="{{ $producto->fotoUrl() }}"
                                                      alt="{{ $producto->nombre }}"
@@ -270,7 +270,7 @@
             @if($calificaciones->isNotEmpty())
                 <div class="mt-10">
                     <div class="flex items-center gap-3 mb-4">
-                        <span class="text-xs font-black text-zinc-500 uppercase tracking-widest">Reseñas</span>
+                        <span class="text-xs font-black text-zinc-500">Reseñas</span>
                         <div class="flex-1 h-px bg-white/8"></div>
                         @if($promedio)
                             <div class="flex items-center gap-1.5">
@@ -287,7 +287,7 @@
                             <div class="card p-4" data-reveal data-reveal-delay="{{ [0, 50, 90, 120, 140][$loop->index] ?? 140 }}">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-center gap-2.5">
-                                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-600 to-orange-500 flex items-center justify-center text-white font-black text-xs shrink-0">
+                                        <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-white font-black text-xs shrink-0">
                                             {{ mb_strtoupper(mb_substr($cal->cliente->name ?? '?', 0, 1)) }}
                                         </div>
                                         <div>
@@ -358,7 +358,7 @@
                  x-transition:leave-end="opacity-0 translate-y-full sm:translate-y-6"
                  @click.stop>
                 {{-- Imagen --}}
-                <div class="relative h-48 bg-gradient-to-br from-zinc-800 to-zinc-700">
+                <div class="relative h-48 bg-zinc-800">
                     <template x-if="sheet && sheet.imagen">
                         <img :src="sheet.imagen" alt="" class="w-full h-full object-cover intro-fade" style="--dur:300ms">
                     </template>

@@ -122,7 +122,7 @@
             {{-- ── Código de entrega (QR) ────────────────────── --}}
             @if($pedido->estado === 'en_camino')
                 <div class="card p-6 text-center">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-500 mb-1">Código de entrega</p>
+                    <p class="text-[11px] font-medium text-zinc-500 mb-1">Código de entrega</p>
                     <h3 class="font-black text-white text-base">Muéstralo al domiciliario</h3>
                     <p class="text-zinc-500 text-sm mt-1 mb-5">Lo escaneará para confirmar que recibiste tu pedido.</p>
 
@@ -165,7 +165,7 @@
                         </span>
                     </div>
                 @endforeach
-                <div class="px-5 py-4 bg-zinc-800/50 space-y-2">
+                <div class="px-5 py-4 bg-white/[0.03] space-y-2">
                     @php $subtotalPedido = $pedido->items->sum('subtotal'); @endphp
                     <div class="flex justify-between text-sm">
                         <span class="text-zinc-400">Subtotal</span>

@@ -106,55 +106,60 @@
 }
 
 @layer base {
+    /* ── Diseño "Noche" (2026-12-21) ─────────────────────────────────
+       Inspirado en Linear / Vercel: negro profundo, bordes de un pixel,
+       tipografía Geist, sin brillos ni degradados. El naranja de la marca
+       se reserva para la acción principal y los estados activos. */
     html {
         color-scheme: dark;
-        scrollbar-color: #3f3f46 transparent;
+        scrollbar-color: #2C2C31 transparent;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        font-feature-settings: "ss01", "cv11";
     }
     ::selection {
-        background: rgba(242, 92, 46, 0.35);
+        background: rgba(242, 92, 46, 0.28);
         color: #fff;
     }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb {
-        background: #3f3f46;
+        background: #2C2C31;
         border-radius: 9999px;
-        border: 2px solid #0D0D0F;
+        border: 3px solid #0A0A0B;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    ::-webkit-scrollbar-thumb:hover { background: #45454B; }
 
-    /* Titulares más compactos: Plus Jakarta en pesos 800–900 respira mejor
-       con un poco menos de tracking, y text-wrap evita viudas. */
     h1, h2, h3 {
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
         text-wrap: balance;
     }
+    h1 { letter-spacing: -0.035em; }
     p { text-wrap: pretty; }
 
-    /* Anillo de foco consistente para teclado (no aparece con el mouse). */
+    /* Cifras alineadas (precios, totales, contadores). */
+    .tabular-nums, [data-countup] { font-variant-numeric: tabular-nums; }
+
     :focus-visible {
-        outline: 2px solid #fd7a42;
+        outline: 2px solid rgba(242, 92, 46, 0.7);
         outline-offset: 2px;
     }
     .input:focus-visible { outline: none; }
+
     body {
-        background-color: #0D0D0F;
-        background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.025) 1px, transparent 0);
-        background-size: 28px 28px;
-        color: #F4F4F5;
+        background-color: #0A0A0B;
+        color: #EDEDEF;
     }
 
-    /* Autocompletado del navegador sobre inputs oscuros: el navegador pinta
-       su propio fondo claro y la letra puede quedar invisible. Forzamos texto
-       claro y mantenemos el fondo oscuro del input (truco del box-shadow). */
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
     textarea:-webkit-autofill,
     select:-webkit-autofill {
-        -webkit-text-fill-color: #F4F4F5;
-        caret-color: #F4F4F5;
-        -webkit-box-shadow: 0 0 0 1000px #27272a inset; /* zinc-800 */
+        -webkit-text-fill-color: #EDEDEF;
+        caret-color: #EDEDEF;
+        -webkit-box-shadow: 0 0 0 1000px #131315 inset;
         transition: background-color 9999s ease-in-out 0s;
     }
 }
@@ -164,161 +169,162 @@
     /* ── Botones ──────────────────────────────────────────── */
     .btn-primary {
         @apply inline-flex items-center justify-center gap-2
-               bg-gradient-to-br from-brand-500 to-brand-600
-               text-white font-bold text-sm
-               px-5 py-2.5 rounded-xl
-               shadow-brand-sm
-               hover:shadow-brand hover:from-brand-400 hover:to-brand-500
-               active:scale-95
-               transition-all duration-200;
+               bg-brand-500 text-white font-medium text-sm
+               px-4 py-2 rounded-lg
+               hover:bg-brand-400
+               active:scale-[0.98]
+               transition-[background-color,transform,box-shadow] duration-150;
         position: relative;
         overflow: hidden;
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18), 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+        /* Las vistas viejas aún ponen clases de degradado: se anulan. */
+        background-image: none !important;
     }
-    /* Brillo diagonal en loop continuo (mismo timing ~2.6s que el BrandButton
-       de la app Flutter) — antes solo se disparaba en :hover. */
-    .btn-primary::before {
-        content: '';
-        position: absolute;
-        top: -40%;
-        left: -30%;
-        width: 26%;
-        height: 180%;
-        transform: rotate(-20deg);
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
-        animation: btnShimmerLoop 2.6s ease-in-out infinite;
-        pointer-events: none;
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .btn-primary::before { animation: none; }
-    }
+    .btn-primary:disabled { @apply opacity-60 cursor-not-allowed; }
 
     .btn-secondary, .btn-danger, .btn-ghost {
         position: relative;
         overflow: hidden;
     }
 
-    /* Onda al pulsar (la crea interactions.js → initRipple). */
+    /* Onda al pulsar (la crea interactions.js → initRipple). Muy suave. */
     .btn-ripple {
         position: absolute;
         border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.16);
         pointer-events: none;
         animation: rippleOut 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .btn-secondary {
         @apply inline-flex items-center justify-center gap-2
-               bg-zinc-800 border border-white/10 text-zinc-200 font-semibold text-sm
-               px-5 py-2.5 rounded-xl
-               hover:bg-zinc-700 hover:border-white/20
-               active:scale-95
-               transition-all duration-200;
+               bg-white/[0.04] border border-white/10 text-zinc-100 font-medium text-sm
+               px-4 py-2 rounded-lg
+               hover:bg-white/[0.08] hover:border-white/[0.16]
+               active:scale-[0.98]
+               transition-[background-color,border-color,transform] duration-150;
     }
 
     .btn-danger {
         @apply inline-flex items-center justify-center gap-2
-               bg-red-950/50 border border-red-800/50 text-red-400 font-semibold text-sm
-               px-4 py-2 rounded-xl
-               hover:bg-red-900/60 hover:border-red-700/60
-               active:scale-95
-               transition-all duration-200;
+               bg-red-500/[0.08] border border-red-500/25 text-red-300 font-medium text-sm
+               px-4 py-2 rounded-lg
+               hover:bg-red-500/[0.14] hover:border-red-500/40
+               active:scale-[0.98]
+               transition-[background-color,border-color,transform] duration-150;
     }
 
     .btn-ghost {
         @apply inline-flex items-center justify-center gap-2
-               text-zinc-400 font-semibold text-sm
-               px-4 py-2 rounded-xl
-               hover:bg-white/10 hover:text-zinc-100
-               active:scale-95
-               transition-all duration-150;
+               text-zinc-400 font-medium text-sm
+               px-3 py-2 rounded-lg
+               hover:bg-white/[0.06] hover:text-zinc-100
+               active:scale-[0.98]
+               transition-[background-color,color,transform] duration-150;
     }
 
     /* ── Tarjetas ─────────────────────────────────────────── */
     .card {
-        @apply bg-zinc-900 rounded-2xl border border-white/[0.08] shadow-sm
-               transition-all duration-300;
+        @apply bg-zinc-900 rounded-xl border border-white/[0.07]
+               transition-[border-color,background-color] duration-200;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
     }
-    .card:hover {
-        box-shadow: 0 4px 28px 0px rgba(0, 0, 0, 0.45);
-        border-color: rgba(255, 255, 255, 0.13);
+    a.card:hover, .card-interactive:hover {
+        border-color: rgba(255, 255, 255, 0.14);
     }
 
     .card-dark {
-        @apply rounded-2xl border border-white/10 shadow-card-lg;
+        @apply rounded-xl border border-white/[0.07] bg-zinc-900;
     }
 
-    /* Tarjeta "gran escala": spotlight que sigue el mouse + tilt 3D sutil.
-       Las variables --x/--y/--rx/--ry las actualiza un único listener
-       delegado en resources/js/app.js (ver initCardInteractive). Sin JS
-       (o mientras carga) se comporta como .card normal. */
+    /* Tarjeta interactiva: un reflejo muy tenue que sigue al mouse
+       (interactions.js → initCardInteractive). Ya sin inclinación 3D
+       ni resplandor naranja. */
     .card-interactive {
         @apply card;
         --x: 50%;
         --y: 50%;
-        --rx: 0deg;
-        --ry: 0deg;
         position: relative;
-        transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
-        transition: transform 0.15s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
-        will-change: transform;
     }
     .card-interactive::after {
         content: '';
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        background: radial-gradient(420px circle at var(--x) var(--y), rgba(242, 92, 46, 0.16), transparent 62%);
+        background: radial-gradient(360px circle at var(--x) var(--y), rgba(255, 255, 255, 0.045), transparent 60%);
         opacity: 0;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.25s ease;
         pointer-events: none;
     }
-    .card-interactive:hover::after {
-        opacity: 1;
-    }
-    .card-interactive:hover {
-        border-color: rgba(242, 92, 46, 0.25);
-        box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 92, 46, 0.08);
-    }
-    @media (prefers-reduced-motion: reduce), (hover: none) {
-        .card-interactive { transform: none !important; }
+    .card-interactive:hover::after { opacity: 1; }
+    @media (hover: none) {
+        .card-interactive::after { display: none; }
     }
 
     .stat-card {
-        @apply rounded-2xl p-5 text-white relative overflow-hidden;
+        @apply rounded-xl p-5 text-zinc-100 relative overflow-hidden;
     }
 
-    /* ── Badges ───────────────────────────────────────────── */
-    .badge-green  { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-900/40 text-emerald-400 border border-emerald-800/50; }
-    .badge-gray   { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-white/10; }
-    .badge-orange { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-950/60 text-brand-400 border border-brand-800/40; }
-    .badge-blue   { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-950/50 text-blue-400 border border-blue-800/50; }
-    .badge-red    { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-red-950/50 text-red-400 border border-red-800/50; }
+    /* ── Badges: pequeños, con punto de color ────────────── */
+    .badge-green, .badge-gray, .badge-orange, .badge-blue, .badge-red {
+        @apply inline-flex items-center gap-1.5 text-[11px] font-medium leading-none
+               px-2 py-1 rounded-md border bg-white/[0.03] border-white/[0.08] text-zinc-300 whitespace-nowrap;
+    }
+    .badge-green::before, .badge-gray::before, .badge-orange::before, .badge-blue::before, .badge-red::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        flex-shrink: 0;
+    }
+    .badge-green::before  { background: #3DD68C; }
+    .badge-gray::before   { background: #636369; }
+    .badge-orange::before { background: #F25C2E; }
+    .badge-blue::before   { background: #5E9BFF; }
+    .badge-red::before    { background: #F2555A; }
 
-    /* ── Input ────────────────────────────────────────────── */
+    /* ── Campos ───────────────────────────────────────────── */
     .input {
-        @apply w-full border border-white/10 rounded-xl px-4 py-2.5 text-sm
-               bg-zinc-800 text-zinc-100
-               focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent
-               placeholder:text-zinc-600
-               transition-all duration-150;
+        @apply w-full border border-white/10 rounded-lg px-3.5 py-2.5 text-sm
+               bg-white/[0.03] text-zinc-100
+               hover:border-white/[0.16]
+               focus:outline-none focus:ring-0 focus:border-brand-500/70
+               placeholder:text-zinc-500
+               transition-[border-color,box-shadow,background-color] duration-150;
+    }
+    .input:focus {
+        box-shadow: 0 0 0 3px rgba(242, 92, 46, 0.14);
+        background-color: rgba(255, 255, 255, 0.04);
     }
 
     /* ── Sección de formulario ────────────────────────────── */
     .form-section {
-        @apply bg-zinc-900 rounded-2xl shadow-sm border border-white/[0.08] p-6 space-y-5;
+        @apply bg-zinc-900 rounded-xl border border-white/[0.07] p-6 space-y-5;
     }
 
     .form-section-title {
-        @apply flex items-center gap-2.5 font-bold text-zinc-100 text-base pb-3 border-b border-white/[0.08];
+        @apply flex items-center gap-2.5 font-semibold text-zinc-100 text-[15px] pb-3 border-b border-white/[0.07];
     }
-    .form-section-title::before {
-        content: '';
-        display: block;
-        width: 3px;
-        height: 18px;
-        border-radius: 3px;
-        background: linear-gradient(to bottom, #fd7a42, #e33f14);
-        flex-shrink: 0;
+
+    /* Etiqueta pequeña de sección (reemplaza los títulos en mayúsculas gritonas). */
+    .eyebrow {
+        @apply text-xs font-medium text-zinc-500;
+    }
+
+    /* Encabezado de cada página (slot $header del layout). Las vistas ponen
+       un h2 + un p; aquí se les da la escala de un título de página. */
+    .page-header h2 {
+        @apply text-2xl sm:text-[28px] font-semibold text-zinc-50 leading-tight;
+        letter-spacing: -0.035em;
+    }
+    .page-header h2 + p, .page-header p {
+        @apply text-sm text-zinc-500 mt-1;
+    }
+
+    /* Cifra en fuente monoespaciada (horas, códigos, conteos). */
+    .num {
+        @apply font-mono tabular-nums;
+        letter-spacing: -0.01em;
     }
 }
 
@@ -326,43 +332,36 @@
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Titulares: blanco que se apaga hacia abajo, como en Vercel. */
     .text-gradient {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-400 to-orange-400;
+        background-image: linear-gradient(180deg, #FFFFFF 30%, #A1A1AA 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
     .text-gradient-warm {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-500 via-orange-400 to-amber-400;
+        @apply text-brand-400;
     }
 
     .glass {
-        @apply bg-white/10 backdrop-blur-md border border-white/20;
+        @apply bg-white/[0.04] backdrop-blur-md border border-white/10;
     }
     .glass-dark {
-        @apply bg-black/30 backdrop-blur-md border border-white/10;
+        @apply bg-black/40 backdrop-blur-md border border-white/[0.08];
     }
 
-    /* ── Fondo ambiental global (partials/fondo-ambiente.blade.php) ──────
-       Antes cada vista reimplementaba sus propios orbs a la deriva
-       (ver el <style> inline de cliente/dashboard.blade.php); esto lo
-       formaliza como una capa fija detrás de toda la app autenticada. */
+    /* ── Fondo global: negro con una luz muy tenue arriba ───
+       (antes: tres esferas de colores a la deriva). */
     .fondo-ambiente {
         position: fixed;
         inset: 0;
         z-index: -1;
         pointer-events: none;
         overflow: hidden;
+        background:
+            radial-gradient(1200px 500px at 50% -220px, rgba(255, 255, 255, 0.055), transparent 70%);
     }
-    .fondo-ambiente .orb {
-        position: absolute;
-        border-radius: 9999px;
-        filter: blur(90px);
-        animation: ambienteDrift 24s ease-in-out infinite;
-    }
-    .fondo-ambiente .orb-1 { width: 34rem; height: 34rem; top: -12rem; right: -8rem; background: rgba(242, 92, 46, 0.16); }
-    .fondo-ambiente .orb-2 { width: 28rem; height: 28rem; bottom: -10rem; left: -6rem; background: rgba(124, 58, 237, 0.10); animation-duration: 30s; animation-direction: reverse; }
-    .fondo-ambiente .orb-3 { width: 22rem; height: 22rem; top: 45%; left: 55%; background: rgba(194, 65, 12, 0.10); animation-duration: 27s; }
-    @media (prefers-reduced-motion: reduce) {
-        .fondo-ambiente .orb { animation: none; }
-    }
+    .fondo-ambiente .orb { display: none; }
 
     /* Transición de entrada de página (MPA sin SPA): el <main> del layout
        autenticado se desliza/funde al cargar cada página — análogo al
@@ -427,8 +426,8 @@
         inset: 0;
         z-index: -1;
         border-radius: 0.5rem;
-        background: rgba(255, 255, 255, 0.1);
-        box-shadow: inset 0 -2px 0 #f25c2e;
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         view-transition-name: nav-pill;
     }
 
@@ -440,7 +439,8 @@
         inset: 0;
         z-index: -1;
         border-radius: 0.5rem;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.07);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         view-transition-name: tab-pill;
     }
 

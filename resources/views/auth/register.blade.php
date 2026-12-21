@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6 text-center">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand mb-5 ring-4 ring-brand-500/20">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-brand-500 mb-5">
             <x-application-logo class="w-10 h-10" />
         </div>
         <h1 class="text-3xl font-black text-white">Crea tu cuenta</h1>
@@ -163,8 +163,8 @@
         {{-- Campos extra domiciliario --}}
         <div class="collapse-rows !mt-0" :class="rol === 'domiciliario' && 'is-open'" :inert="rol !== 'domiciliario'">
           <div><div class="pt-5">
-           <div class="space-y-4 bg-zinc-800/50 rounded-xl p-4 border border-white/8">
-            <p class="text-xs font-bold text-zinc-500 uppercase tracking-wide">Datos del domiciliario</p>
+           <div class="space-y-4 bg-white/[0.03] rounded-xl p-4 border border-white/8">
+            <p class="text-xs font-bold text-zinc-500">Datos del domiciliario</p>
 
             <div>
                 <label for="cedula" class="block text-sm font-semibold text-zinc-300 mb-1.5">Cédula *</label>
@@ -295,9 +295,9 @@
         </div>
 
         <a href="{{ route('login') }}"
-           class="flex items-center justify-center gap-2 w-full py-3.5 border border-white/10 bg-zinc-800/50
+           class="flex items-center justify-center gap-2 w-full py-3.5 border border-white/10 bg-white/[0.03]
                   text-zinc-300 text-sm font-bold rounded-xl
-                  hover:border-brand-500/40 hover:text-brand-400 hover:bg-zinc-800
+                  hover:border-white/20 hover:text-zinc-100 hover:bg-zinc-800
                   transition-all duration-200">
             Iniciar sesión
         </a>

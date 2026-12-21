@@ -11,7 +11,7 @@
 
             @if($restaurantes->isEmpty())
                 <div class="card p-16 text-center">
-                    <div class="w-20 h-20 bg-gradient-to-br from-zinc-800 to-zinc-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <div class="w-20 h-20 bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-zinc-500">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z"/>
                         </svg>
@@ -131,13 +131,13 @@
                 @if($categorias->count() > 1)
                     <div class="flex gap-2 overflow-x-auto scrollbar-hide pb-1 mb-7">
                         <button type="button" @click="setFiltro('todos')"
-                                :class="filtro === 'todos' ? 'bg-brand-500 text-white shadow-brand-sm scale-105' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'"
+                                :class="filtro === 'todos' ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'"
                                 class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all active:scale-95">
                             🍽️ Todos
                         </button>
                         @foreach($categorias as $cat)
                             <button type="button" @click="setFiltro('{{ $cat['tipo'] }}')"
-                                    :class="filtro === '{{ $cat['tipo'] }}' ? 'bg-brand-500 text-white shadow-brand-sm scale-105' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'"
+                                    :class="filtro === '{{ $cat['tipo'] }}' ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'"
                                     class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all active:scale-95">
                                 <span class="text-base leading-none">{{ $cat['emoji'] }}</span> {{ $cat['tipo'] }}
                             </button>
@@ -175,7 +175,7 @@
                                              'grayscale-[60%] group-hover:grayscale-0' => ! $est['abierto_ahora'],
                                          ])>
                                 @else
-                                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-50 to-amber-100">
+                                    <div class="w-full h-full flex items-center justify-center bg-zinc-800">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-20 h-20 text-brand-300/60">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z"/>
                                         </svg>
@@ -188,7 +188,7 @@
                                     <span class="w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm border border-white/15 flex items-center justify-center text-base shadow-sm"
                                           title="{{ $tipos[$restaurante->id]['tipo'] }}">{{ $tipos[$restaurante->id]['emoji'] }}</span>
                                     @if($est['abierto_ahora'])
-                                        <span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                        <span class="bg-zinc-950/75 backdrop-blur text-emerald-300 border border-white/10 text-[11px] font-medium px-2 py-1 rounded-md flex items-center gap-1">
                                             <span class="w-1.5 h-1.5 bg-white rounded-full inline-block animate-pulse"></span>
                                             Abierto
                                         </span>

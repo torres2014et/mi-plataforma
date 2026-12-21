@@ -56,7 +56,7 @@
                     {{-- ── Columna items (2/3) ────────────────── --}}
                     <div class="lg:col-span-2 space-y-3">
                         @if($restaurante)
-                            <p class="text-zinc-500 text-xs font-semibold uppercase tracking-widest mb-4">
+                            <p class="text-zinc-500 text-xs font-semibold mb-4">
                                 Pedido en {{ $restaurante->nombre }}
                             </p>
                         @endif
@@ -180,7 +180,7 @@
                             <form action="{{ route('cliente.carrito.checkout') }}" method="POST" class="space-y-4" data-checkout>
                                 @csrf
                                 <div>
-                                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">
+                                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">
                                         Dirección de entrega
                                     </label>
                                     <input type="text"
@@ -199,7 +199,7 @@
                                      necesarias para el seguimiento en vivo del domiciliario). --}}
                                 <div>
                                     <div class="flex items-center justify-between mb-1.5">
-                                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wide">
+                                        <label class="block text-xs font-semibold text-zinc-400">
                                             Punto en el mapa
                                         </label>
                                         <button type="button" id="btn-mi-ubicacion"
@@ -217,7 +217,7 @@
                                     <input type="hidden" name="lng_entrega" id="lng_entrega" value="{{ old('lng_entrega') }}">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wide">
+                                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">
                                         Notas (opcional)
                                     </label>
                                     <textarea name="notas"

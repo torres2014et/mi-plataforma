@@ -7,11 +7,11 @@
     <title>{{ config('app.name', 'Mi Plataforma') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* Splash del scooter (una sola vez por sesión de navegador — ver script abajo). */
-        #mp-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0D0D0F;overflow:hidden;transition:opacity .45s ease;}
+        #mp-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0A0A0B;overflow:hidden;transition:opacity .45s ease;}
         html.mp-no-splash #mp-splash{display:none!important;}
         #mp-splash .orb{position:absolute;border-radius:9999px;filter:blur(60px);animation:mpOrb 9s ease-in-out infinite;}
         #mp-splash .orb-a{top:-6rem;left:-6rem;width:18rem;height:18rem;background:rgba(242,92,46,.22);}
@@ -44,8 +44,6 @@
 {{-- Splash tipo app (scooter acelerando), una sola vez por sesión del navegador —
      misma idea que `app_movil/lib/features/splash/splash_screen.dart`. --}}
 <div id="mp-splash">
-    <div class="orb orb-a"></div>
-    <div class="orb orb-b"></div>
     <div class="relative flex flex-col items-center">
         <div class="relative h-20 flex items-center justify-center">
             <div class="mp-linea" style="width:70px;top:38%;animation-delay:.05s"></div>
@@ -56,8 +54,8 @@
         <div class="mp-fade mt-5" style="animation-delay:.95s">
             <x-application-logo class="w-14 h-14 mx-auto" />
         </div>
-        <p class="mp-fade mt-4 text-white font-black text-xl" style="animation-delay:1.25s">Mi Plataforma</p>
-        <p class="mp-fade mt-1 text-brand-500 text-xs tracking-[0.2em] font-bold" style="animation-delay:1.4s">UBATÉ · DELIVERY</p>
+        <p class="mp-fade mt-4 text-zinc-100 font-semibold text-lg tracking-tight" style="animation-delay:1.25s">Mi Plataforma</p>
+        <p class="mp-fade mt-1 text-zinc-500 text-xs font-mono" style="animation-delay:1.4s">Ubaté · Domicilios</p>
     </div>
 </div>
 <script>
@@ -77,73 +75,57 @@
 
 <div class="min-h-screen flex">
 
-    {{-- ── Panel izquierdo — Imagen + Marca ──────────── --}}
-    <div class="hidden lg:flex lg:w-5/12 relative flex-col overflow-hidden">
-        {{-- Imagen --}}
-        <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=90"
-             alt="" class="absolute inset-0 w-full h-full object-cover">
-        <div class="absolute inset-0 bg-gradient-to-br from-gray-950/95 via-brand-950/80 to-brand-800/70"></div>
+    {{-- ── Panel izquierdo — Marca (diseño "Noche": foto en blanco y negro, sin brillos) ── --}}
+    <div class="hidden lg:flex lg:w-5/12 relative flex-col overflow-hidden border-r border-white/[0.07] bg-zinc-950">
+        <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=80"
+             alt="" class="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.22]">
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-zinc-950/40"></div>
 
-        {{-- Blur orbs --}}
-        <div class="absolute bottom-1/3 right-0 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/4 left-0 w-60 h-60 bg-orange-500/10 rounded-full blur-2xl"></div>
-
-        {{-- Contenido --}}
         <div class="relative z-10 flex flex-col justify-between h-full p-10">
-            <a href="{{ route('welcome') }}" class="flex items-center gap-3 group">
-                <x-application-logo class="w-10 h-10 transition-transform group-hover:scale-110 duration-300" />
-                <div>
-                    <p class="text-white font-black text-xl leading-none">Mi Plataforma</p>
-                    <p class="text-white/40 text-[10px] tracking-widest mt-0.5">UBATÉ · DELIVERY</p>
-                </div>
+            <a href="{{ route('welcome') }}" class="flex items-center gap-2.5">
+                <x-application-logo class="w-7 h-7" />
+                <span class="text-zinc-100 font-semibold text-[15px] tracking-tight">Mi Plataforma</span>
+                <span class="text-zinc-700" aria-hidden="true">/</span>
+                <span class="text-zinc-500 text-sm">Ubaté</span>
             </a>
 
             <div>
-                <h2 class="text-4xl font-black text-white leading-tight mb-3">
-                    <span class="intro-mask"><span class="intro-line" style="--d:0ms;--dur:700ms">El sabor de</span></span>
-                    <span class="intro-mask"><span class="intro-line" style="--d:90ms;--dur:700ms"><span class="text-gradient">Ubaté</span>,</span></span>
-                    <span class="intro-mask"><span class="intro-line" style="--d:160ms;--dur:700ms">en tu puerta</span></span>
+                <h2 class="text-[40px] font-semibold text-zinc-50 leading-[1.05] mb-4" style="letter-spacing:-0.04em">
+                    <span class="intro-mask"><span class="intro-line" style="--d:0ms;--dur:700ms">El sabor de Ubaté,</span></span>
+                    <span class="intro-mask"><span class="intro-line text-zinc-500" style="--d:90ms;--dur:700ms">en tu puerta.</span></span>
                 </h2>
-                <p class="intro text-white/50 text-sm leading-relaxed mb-10 max-w-xs" style="--d:240ms;--rise:8px">
+                <p class="intro text-zinc-400 text-[15px] leading-relaxed mb-10 max-w-sm" style="--d:200ms;--rise:8px">
                     La plataforma de domicilios pensada para los negocios y clientes del municipio.
                 </p>
 
-                <div class="space-y-3">
+                <dl class="intro grid grid-cols-1 border-t border-white/[0.07]" style="--d:280ms;--rise:8px">
                     @foreach([
-                        ['🏪', 'Restaurantes locales', 'Sin comisiones abusivas'],
-                        ['🔴', 'Seguimiento en tiempo real', 'Rastrea cada pedido al instante'],
-                        ['🛵', 'Domiciliarios de Ubaté', 'Personas que conocen el municipio'],
-                    ] as $k => [$icon, $title, $sub])
-                        <div style="--d:{{ [300, 360, 410][$k] }}ms;--rise:10px" class="intro flex items-center gap-3.5 glass rounded-2xl px-4 py-3.5 group hover:bg-white/20 transition-colors">
-                            <span class="text-xl w-8 text-center shrink-0">{{ $icon }}</span>
-                            <div>
-                                <p class="text-white text-sm font-bold leading-none">{{ $title }}</p>
-                                <p class="text-white/50 text-xs mt-1">{{ $sub }}</p>
-                            </div>
+                        ['Restaurantes locales', 'Sin comisiones abusivas'],
+                        ['Seguimiento en vivo', 'Cada pedido, en el mapa'],
+                        ['Domiciliarios de Ubaté', 'Gente que conoce el municipio'],
+                    ] as [$title, $sub])
+                        <div class="flex items-baseline justify-between gap-4 py-3.5 border-b border-white/[0.07]">
+                            <dt class="text-zinc-200 text-sm font-medium">{{ $title }}</dt>
+                            <dd class="text-zinc-500 text-sm text-right">{{ $sub }}</dd>
                         </div>
                     @endforeach
-                </div>
+                </dl>
             </div>
 
-            <p class="text-white/25 text-xs">© {{ date('Y') }} Mi Plataforma · Ubaté</p>
+            <p class="text-zinc-600 text-xs font-mono">© {{ date('Y') }} Mi Plataforma · Ubaté, Cundinamarca</p>
         </div>
     </div>
 
     {{-- ── Panel derecho — Formulario ─────────────────── --}}
-    <div class="flex-1 flex flex-col bg-gray-950 relative overflow-hidden">
-        {{-- Orbs decorativos de fondo --}}
-        <div class="absolute bottom-0 right-0 w-96 h-96 bg-brand-500/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-0 w-64 h-64 bg-orange-500/5 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="flex-1 flex flex-col bg-zinc-950 relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-[420px] pointer-events-none" style="background:radial-gradient(600px 300px at 50% -80px, rgba(255,255,255,0.05), transparent 70%)"></div>
 
-        <div class="lg:hidden relative z-10 flex items-center justify-between px-6 pt-6 pb-2 border-b border-white/5">
+        <div class="lg:hidden relative z-10 flex items-center justify-between px-6 pt-6 pb-2 border-b border-white/[0.07]">
             <a href="{{ route('welcome') }}" class="flex items-center gap-2.5">
-                <x-application-logo class="w-9 h-9" />
-                <div>
-                    <p class="text-white font-black text-base leading-none">Mi Plataforma</p>
-                    <p class="text-brand-500 text-[10px] tracking-wider font-semibold mt-0.5">UBATÉ · DELIVERY</p>
-                </div>
+                <x-application-logo class="w-7 h-7" />
+                <span class="text-zinc-100 font-semibold text-[15px] tracking-tight">Mi Plataforma</span>
             </a>
-            <a href="{{ route('welcome') }}" class="text-xs text-white/30 hover:text-white/60 transition-colors">← Inicio</a>
+            <a href="{{ route('welcome') }}" class="text-xs text-zinc-500 hover:text-zinc-200 transition-colors">← Inicio</a>
         </div>
 
         <div class="flex-1 flex items-center justify-center px-6 py-10 relative z-10">

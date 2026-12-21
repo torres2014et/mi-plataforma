@@ -7,7 +7,7 @@
     <title>{{ config('app.name', 'Mi Plataforma') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased">
@@ -17,8 +17,9 @@
         @include('layouts.navigation')
 
         @isset($header)
-            <header class="bg-zinc-950/85 backdrop-blur-md border-b border-white/[0.07] sticky top-16 z-30 shadow-[0_1px_0_rgba(255,255,255,0.04)]">
-                <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+            {{-- Encabezado de página: parte del contenido (no una barra pegada), como en Linear. --}}
+            <header class="page-header">
+                <div class="max-w-7xl mx-auto pt-8 pb-2 px-4 sm:px-6 lg:px-8">
                     {{ $header }}
                 </div>
             </header>

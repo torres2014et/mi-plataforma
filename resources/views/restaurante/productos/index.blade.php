@@ -50,7 +50,7 @@
                         @if($items->isNotEmpty())
                             <div>
                                 <div class="flex items-center gap-3 mb-3">
-                                    <span class="text-xs font-black text-zinc-500 uppercase tracking-widest">{{ $cat ?? 'Sin categoría' }}</span>
+                                    <span class="text-xs font-black text-zinc-500">{{ $cat ?? 'Sin categoría' }}</span>
                                     <div class="flex-1 h-px bg-white/8"></div>
                                     <span class="text-xs text-zinc-600 font-medium">{{ $items->count() }}</span>
                                 </div>

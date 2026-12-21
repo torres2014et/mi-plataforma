@@ -1,17 +1,16 @@
 <nav x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 24"
-     :class="scrolled ? 'bg-gray-950/85 backdrop-blur-md border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.35)]' : 'bg-gray-950 border-white/5'"
-     class="vt-nav border-b sticky top-0 z-40 transition-all duration-300">
+     :class="scrolled ? 'bg-zinc-950/75 border-white/[0.08]' : 'bg-zinc-950/40 border-white/[0.05]'"
+     class="vt-nav border-b sticky top-0 z-40 backdrop-blur-xl backdrop-saturate-150 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+        <div class="flex justify-between h-14">
 
             {{-- Logo + Nav links --}}
-            <div class="flex items-center gap-8">
+            <div class="flex items-center gap-6">
                 <a href="{{ route('welcome') }}" class="flex items-center gap-2.5 shrink-0 group">
-                    <x-application-logo class="w-8 h-8 rounded-xl transition-transform group-hover:scale-110 duration-300 animate-pulse-glow" />
-                    <div class="hidden sm:block">
-                        <p class="text-white font-black text-base leading-none tracking-tight">Mi Plataforma</p>
-                        <p class="text-brand-500 text-[9px] tracking-widest font-bold mt-0.5">UBATÉ · DELIVERY</p>
-                    </div>
+                    <x-application-logo class="w-6 h-6" />
+                    <span class="hidden sm:inline text-[15px] font-semibold text-zinc-100 tracking-tight">Mi Plataforma</span>
+                    <span class="hidden md:inline text-zinc-700 text-sm" aria-hidden="true">/</span>
+                    <span class="hidden md:inline text-[13px] text-zinc-500">Ubaté</span>
                 </a>
 
                 {{-- Links según rol --}}
@@ -19,33 +18,33 @@
                     @auth
                         @if(auth()->user()->hasRole('cliente'))
                             <a href="{{ route('cliente.dashboard') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('cliente.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('cliente.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Inicio
                             </a>
                             <a href="{{ route('cliente.restaurantes.index') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('cliente.restaurantes.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('cliente.restaurantes.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Restaurantes
                             </a>
                             <a href="{{ route('cliente.pedidos.index') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('cliente.pedidos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('cliente.pedidos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Mis pedidos
                             </a>
                         @elseif(auth()->user()->hasRole('restaurante'))
                             <a href="{{ route('restaurante.dashboard') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('restaurante.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('restaurante.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Inicio
                             </a>
                             <a href="{{ route('restaurante.productos.index') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('restaurante.productos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('restaurante.productos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Mi Menú
                             </a>
@@ -55,39 +54,39 @@
                                     ->count();
                             @endphp
                             <a href="{{ route('restaurante.pedidos.index') }}"
-                               class="relative px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('restaurante.pedidos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="relative px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('restaurante.pedidos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Pedidos
                                 @if($notifPedidos > 0)
-                                    <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand-500 text-white text-[9px] font-black rounded-full flex items-center justify-center shadow-brand-xs">
+                                    <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand-500 text-white text-[9px] font-black rounded-full flex items-center justify-center ">
                                         {{ $notifPedidos > 9 ? '9+' : $notifPedidos }}
                                     </span>
                                 @endif
                             </a>
                             <a href="{{ route('restaurante.configuracion') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('restaurante.configuracion*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('restaurante.configuracion*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Configuración
                             </a>
                         @elseif(auth()->user()->hasRole('domiciliario'))
                             <a href="{{ route('domiciliario.dashboard') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('domiciliario.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('domiciliario.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Inicio
                             </a>
                         @elseif(auth()->user()->hasRole('admin'))
                             <a href="{{ route('admin.dashboard') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('admin.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('admin.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Dashboard
                             </a>
                             <a href="{{ route('admin.usuarios.index') }}"
-                               class="px-3 py-2 rounded-lg text-sm font-semibold transition-all duration-150
-                                      {{ request()->routeIs('admin.usuarios.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                               class="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150
+                                      {{ request()->routeIs('admin.usuarios.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                                 Usuarios
                             </a>
@@ -109,21 +108,21 @@
                         ];
                         $rc = $roleConfig[$role] ?? ['label' => $role, 'class' => 'bg-white/10 text-white/60 border-white/10'];
                     @endphp
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full border {{ $rc['class'] }}">
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md border border-white/10 text-zinc-400">
                         {{ $rc['label'] }}
                     </span>
 
                     {{-- Dropdown usuario --}}
                     <x-dropdown align="right" width="52">
                         <x-slot name="trigger">
-                            <button class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl
-                                           text-white/80 hover:text-white hover:bg-white/10
+                            <button class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg
+                                           text-zinc-300 hover:text-zinc-100 hover:bg-white/[0.05]
                                            transition-all duration-150 focus:outline-none group">
-                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-black
-                                            bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand-xs">
+                                <div class="w-7 h-7 rounded-full flex items-center justify-center text-zinc-200 text-xs font-medium
+                                            bg-zinc-800 border border-white/10">
                                     {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                 </div>
-                                <span class="text-sm font-semibold max-w-24 truncate">{{ Auth::user()->name }}</span>
+                                <span class="text-[13px] font-medium max-w-24 truncate">{{ Auth::user()->name }}</span>
                                 <svg class="w-3.5 h-3.5 text-white/40 group-hover:text-white/70 transition-colors" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
                                 </svg>
@@ -172,39 +171,39 @@
             @auth
                 @if(auth()->user()->hasRole('cliente'))
                     <a href="{{ route('cliente.dashboard') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('cliente.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('cliente.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Inicio
                     </a>
                     <a href="{{ route('cliente.restaurantes.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('cliente.restaurantes.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('cliente.restaurantes.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Restaurantes
                     </a>
                     <a href="{{ route('cliente.pedidos.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('cliente.pedidos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('cliente.pedidos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Mis pedidos
                     </a>
                 @elseif(auth()->user()->hasRole('restaurante'))
                     <a href="{{ route('restaurante.dashboard') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('restaurante.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('restaurante.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Inicio
                     </a>
                     <a href="{{ route('restaurante.productos.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('restaurante.productos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('restaurante.productos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Mi Menú
                     </a>
                     <a href="{{ route('restaurante.pedidos.index') }}"
-                       class="relative block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('restaurante.pedidos.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="relative block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('restaurante.pedidos.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Pedidos
                         @if(isset($notifPedidos) && $notifPedidos > 0)
@@ -214,26 +213,26 @@
                         @endif
                     </a>
                     <a href="{{ route('restaurante.configuracion') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('restaurante.configuracion*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('restaurante.configuracion*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Configuración
                     </a>
                 @elseif(auth()->user()->hasRole('domiciliario'))
                     <a href="{{ route('domiciliario.dashboard') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-white/60 hover:text-white hover:bg-white/10">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]">
                         Inicio
                     </a>
                 @elseif(auth()->user()->hasRole('admin'))
                     <a href="{{ route('admin.dashboard') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('admin.dashboard') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('admin.dashboard') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Dashboard
                     </a>
                     <a href="{{ route('admin.usuarios.index') }}"
-                       class="block px-3 py-2.5 rounded-xl text-sm font-semibold
-                              {{ request()->routeIs('admin.usuarios.*') ? 'text-white nav-active' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                       class="block px-3 py-2.5 rounded-lg text-sm font-medium
+                              {{ request()->routeIs('admin.usuarios.*') ? 'text-white nav-active' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]' }}">
                                 <span class="nav-pill" aria-hidden="true"></span>
                         Usuarios
                     </a>
@@ -243,7 +242,7 @@
         <div class="pt-3 pb-4 border-t border-white/5 px-4">
             @auth
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-sm font-black">
+                    <div class="w-9 h-9 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-zinc-200 text-sm font-medium">
                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                     </div>
                     <div>
@@ -252,11 +251,11 @@
                     </div>
                 </div>
                 <div class="space-y-1">
-                    <a href="{{ route('profile.edit') }}" class="block px-3 py-2 text-sm text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-colors">Mi perfil</a>
+                    <a href="{{ route('profile.edit') }}" class="block px-3 py-2 text-sm text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05] rounded-lg transition-colors">Mi perfil</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button onclick="event.preventDefault(); this.closest('form').submit();"
-                                class="w-full text-left px-3 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl transition-colors">
+                                class="w-full text-left px-3 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors">
                             Cerrar sesión
                         </button>
                     </form>

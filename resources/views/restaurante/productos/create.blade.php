@@ -27,7 +27,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-zinc-300 mb-2">Foto del producto</label>
                         <div class="flex items-center gap-4">
-                            <div class="w-24 h-24 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 border border-white/10 flex items-center justify-center shrink-0">
+                            <div class="w-24 h-24 rounded-xl overflow-hidden bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0">
                                 <template x-if="preview">
                                     <img :src="preview" class="intro-pop w-full h-full object-cover" style="--from-scale:.9" alt="Vista previa">
                                 </template>
@@ -93,7 +93,7 @@
                         @error('precio') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="flex items-center gap-3 bg-zinc-800/50 rounded-xl px-4 py-3">
+                    <div class="flex items-center gap-3 bg-white/[0.03] rounded-xl px-4 py-3">
                         <input type="checkbox" name="disponible" id="disponible" value="1" checked
                                class="w-4 h-4 rounded accent-brand-500">
                         <label for="disponible" class="text-sm font-semibold text-zinc-300 cursor-pointer">

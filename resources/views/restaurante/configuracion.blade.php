@@ -31,7 +31,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-zinc-300 mb-2">Foto del local</label>
                         <div class="flex items-center gap-4">
-                            <div class="w-24 h-24 rounded-xl overflow-hidden bg-gradient-to-br from-zinc-800 to-zinc-700 border border-white/10 flex items-center justify-center shrink-0">
+                            <div class="w-24 h-24 rounded-xl overflow-hidden bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0">
                                 <template x-if="preview">
                                     <img :src="preview" class="intro-pop w-full h-full object-cover" style="--from-scale:.9" alt="Vista previa">
                                 </template>
@@ -128,7 +128,7 @@
                     </div>
 
                     {{-- Estado del local --}}
-                    <div class="flex items-center justify-between bg-zinc-800/50 rounded-xl px-4 py-3 border border-white/8">
+                    <div class="flex items-center justify-between bg-white/[0.03] rounded-xl px-4 py-3 border border-white/8">
                         <div>
                             <p class="text-sm font-bold text-zinc-300">Local activo</p>
                             <p class="text-xs text-zinc-500 mt-0.5">Los clientes pueden ver y pedir en tu negocio</p>

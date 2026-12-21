@@ -44,7 +44,7 @@
 
             {{-- ── Pedidos activos ────────────────────────────── --}}
             <div>
-                <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4">
+                <p class="text-xs font-black text-zinc-500 mb-4">
                     Activos ({{ $pedidosActivos->count() }})
                 </p>
 
@@ -70,7 +70,7 @@
                                     <span class="font-black text-white">Pedido #{{ $pedido->id }}</span>
                                     <span class="{{ $pedido->estadoBadgeClass() }}">{{ $pedido->estadoLabel() }}</span>
                                     @if($esNuevo)
-                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-brand-400">
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-black text-brand-400">
                                             <span class="relative flex h-2 w-2">
                                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
                                                 <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
@@ -163,7 +163,7 @@
                         {{-- Mapa en vivo del domiciliario (cuando el pedido va en camino) --}}
                         @if($pedido->estado === 'en_camino' && $pedido->lat_entrega && $pedido->lng_entrega && $restaurante->lat && $restaurante->lng)
                             <div class="mt-4">
-                                <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-2">Domiciliario en vivo</p>
+                                <p class="text-xs font-black text-zinc-500 mb-2">Domiciliario en vivo</p>
                                 <div id="rest-map-{{ $pedido->id }}" style="height:200px;border-radius:12px;overflow:hidden" class="bg-zinc-800"></div>
                                 <p id="rest-map-hint-{{ $pedido->id }}" class="text-zinc-500 text-xs mt-1">Esperando senal GPS del domiciliario...</p>
                                 @php
@@ -250,7 +250,7 @@
             {{-- ── Historial ──────────────────────────────────── --}}
             @if($pedidosHistorial->total() > 0)
                 <div>
-                    <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4">
+                    <p class="text-xs font-black text-zinc-500 mb-4">
                         Historial
                     </p>
 

@@ -69,13 +69,13 @@
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="border-b border-white/[0.06]">
-                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 uppercase tracking-wider">Usuario</th>
-                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 uppercase tracking-wider hidden sm:table-cell">Email</th>
-                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 uppercase tracking-wider hidden md:table-cell">Registrado</th>
+                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500">Usuario</th>
+                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 hidden sm:table-cell">Email</th>
+                                <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 hidden md:table-cell">Registrado</th>
                                 @if($rol === 'restaurante')
-                                    <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 uppercase tracking-wider">Estado</th>
+                                    <th class="text-left px-5 py-3 text-xs font-black text-zinc-500">Estado</th>
                                 @elseif($rol === 'domiciliario')
-                                    <th class="text-left px-5 py-3 text-xs font-black text-zinc-500 uppercase tracking-wider">Disponibilidad</th>
+                                    <th class="text-left px-5 py-3 text-xs font-black text-zinc-500">Disponibilidad</th>
                                 @endif
                                 <th class="px-5 py-3"></th>
                             </tr>

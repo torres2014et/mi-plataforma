@@ -21,7 +21,7 @@
         @click.outside="open = false"
     >
         {{-- Header --}}
-        <div class="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-gradient-to-r from-brand-600 to-brand-500">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-brand-500">
             <div class="flex items-center gap-2 text-white font-bold text-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-6l-4 4v-4z" />
@@ -41,7 +41,7 @@
                 <div :class="m.rol === 'user' ? 'flex justify-end' : 'flex justify-start'">
                     <div
                         :class="m.rol === 'user'
-                            ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white msg-in-user'
+                            ? 'bg-brand-500 text-white msg-in-user'
                             : 'bg-zinc-800 text-zinc-100 border border-white/[0.08] msg-in-bot'"
                         class="msg-in max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-snug whitespace-pre-line"
                         x-text="m.texto"
@@ -87,7 +87,7 @@
     {{-- Botón flotante --}}
     <button
         @click="open = !open"
-        class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 shadow-brand flex items-center justify-center text-white hover:shadow-brand-sm active:scale-95 transition-all duration-200"
+        class="w-14 h-14 rounded-full bg-brand-500 shadow-brand flex items-center justify-center text-white hover:shadow-brand-sm active:scale-95 transition-all duration-200"
         aria-label="Abrir asistente"
     >
         <svg x-show="!open"

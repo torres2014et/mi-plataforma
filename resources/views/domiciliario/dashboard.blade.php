@@ -29,20 +29,10 @@
 
     <style>
         @keyframes heroReveal  { from { opacity:0; transform: translateY(22px); } to { opacity:1; transform: translateY(0); } }
-        @keyframes heroFloat   { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-18px) rotate(6deg); } }
-        @keyframes heroDrift1  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px,20px) scale(1.12); } }
-        @keyframes heroDrift2  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(26px,-22px) scale(1.15); } }
-        @keyframes heroDrift3  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,24px) scale(1.1); } }
         @keyframes heroPulse   { 0%,100% { opacity:1; } 50% { opacity:.35; } }
 
         .hero-card  { animation: heroReveal .7s cubic-bezier(.22,1,.36,1) both; }
-        .hero-bg    { background: linear-gradient(135deg,#0a1410 0%,#0d0d0f 50%,#160d09 100%); }
-        .hero-orb   { position:absolute; border-radius:9999px; filter: blur(64px); pointer-events:none; }
-        .hero-orb-1 { width:300px; height:300px; background:#F25C2E; opacity:.5; top:-90px; right:-30px; animation: heroDrift1 15s ease-in-out infinite; }
-        .hero-orb-2 { width:240px; height:240px; background:#059669; opacity:.42; bottom:-110px; left:6%; animation: heroDrift2 19s ease-in-out infinite; }
-        .hero-orb-3 { width:220px; height:220px; background:#7c3aed; opacity:.3; top:24%; left:44%; animation: heroDrift3 22s ease-in-out infinite; }
-        .hero-emoji { position:absolute; font-size:1.6rem; opacity:.85; filter: drop-shadow(0 8px 12px rgba(0,0,0,.45)); animation: heroFloat 6s ease-in-out infinite; pointer-events:none; }
-        @media (min-width:640px) { .hero-emoji { font-size:2.1rem; opacity:.9; } }
+        .hero-bg { background:#131315; }
         .hero-dot   { animation: heroPulse 1.8s ease-in-out infinite; }
     </style>
 
@@ -62,25 +52,18 @@
 
             {{-- ── Hero ─────────────────────────────────────────── --}}
             @php $disp = auth()->user()->disponible; @endphp
-            <div class="hero-card relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
+            <div class="hero-card relative overflow-hidden rounded-xl border border-white/[0.07]">
                 <div class="hero-bg absolute inset-0"></div>
-                <div class="hero-orb hero-orb-1"></div>
-                <div class="hero-orb hero-orb-2"></div>
-                <div class="hero-orb hero-orb-3"></div>
-                <div class="absolute inset-0 opacity-[0.04]" style="background-image:radial-gradient(circle at 1px 1px,#fff 1px,transparent 0);background-size:22px 22px"></div>
 
-                <span class="hero-emoji" style="left:82%;top:18%;animation-delay:0s">🛵</span>
-                <span class="hero-emoji" style="left:91%;top:58%;animation-delay:1.3s">📦</span>
 
                 <div class="relative z-10 p-8 sm:p-10 max-w-xl">
-                    <span class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.15em] px-3 py-1.5 rounded-full border
-                                 {{ $disp ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25' : 'text-zinc-400 bg-zinc-500/10 border-white/15' }}">
+                    <span class="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">
                         <span class="hero-dot w-1.5 h-1.5 rounded-full {{ $disp ? 'bg-emerald-400' : 'bg-zinc-400' }}"></span>
                         {{ $disp ? 'En ruta · Ubaté' : 'En pausa · Ubaté' }}
                     </span>
 
                     <h3 class="mt-5 text-4xl sm:text-5xl font-black text-white leading-[1.05] tracking-tight">
-                        Hola, <span class="text-gradient">{{ explode(' ', auth()->user()->name)[0] }}</span> 🛵
+                        Hola, <span class="text-gradient">{{ explode(' ', auth()->user()->name)[0] }}</span>
                     </h3>
 
                     <p class="text-white/55 text-sm sm:text-base mt-4 leading-relaxed max-w-md">
@@ -100,26 +83,26 @@
 
             {{-- Stat cards --}}
             <div class="grid grid-cols-2 gap-4">
-                <div class="stat-card card-interactive bg-gradient-to-br from-emerald-600 to-emerald-800" data-reveal data-reveal-delay="0">
+                <div class="stat-card card-interactive bg-zinc-900 border border-white/[0.07]" data-reveal data-reveal-delay="0">
                     <div class="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
                         </svg>
                     </div>
-                    <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Entregas hoy</p>
+                    <p class="text-white/60 text-xs font-semibold">Entregas hoy</p>
                     <p class="text-3xl font-black text-white mt-1" data-countup>{{ $entregasHoy }}</p>
                     <p class="text-white/40 text-xs mt-2">Completadas hoy</p>
                 </div>
 
-                <div class="stat-card card-interactive bg-gradient-to-br from-violet-600 to-violet-800" data-reveal data-reveal-delay="80">
+                <div class="stat-card card-interactive bg-zinc-900 border border-white/[0.07]" data-reveal data-reveal-delay="80">
                     <div class="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl"></div>
                     <div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center mb-4 border border-white/10">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white/90">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
                         </svg>
                     </div>
-                    <p class="text-white/60 text-xs font-semibold uppercase tracking-wide">Ganancias hoy</p>
+                    <p class="text-white/60 text-xs font-semibold">Ganancias hoy</p>
                     <p class="text-3xl font-black text-white mt-1" data-countup>${{ number_format($gananciasHoy, 0, ',', '.') }}</p>
                     <p class="text-white/40 text-xs mt-2">Solo entregas completadas</p>
                 </div>
@@ -127,7 +110,7 @@
 
             {{-- Pedido activo --}}
             <div>
-                <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4">Pedido actual</p>
+                <p class="text-xs font-black text-zinc-500 mb-4">Pedido actual</p>
 
                 @if($pedidoActivo)
                     <div class="card p-5">
@@ -198,7 +181,7 @@
                             <a id="btn-gmaps"
                                href="https://www.google.com/maps/search/?api=1&query={{ urlencode($pedidoActivo->direccion_entrega . ', Ubaté, Cundinamarca, Colombia') }}"
                                target="_blank" rel="noopener"
-                               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-sm font-bold transition-all duration-150">
+                               class="btn-secondary w-full">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
                                 </svg>
@@ -207,8 +190,7 @@
                             <a id="btn-waze"
                                href="https://waze.com/ul?q={{ urlencode($pedidoActivo->direccion_entrega . ', Ubaté') }}&navigate=yes"
                                target="_blank" rel="noopener"
-                               class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold active:scale-95 transition-all duration-150"
-                               style="background:#33CCFF;color:#1a1a2e">
+                               class="btn-secondary w-full">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 1C6.49 1 2 5.49 2 11c0 3.86 2.13 7.26 5.36 9.12L7 22l1.64-1.64C9.69 20.79 10.83 21 12 21c5.51 0 10-4.49 10-10S17.51 1 12 1zm0 18c-.97 0-1.91-.16-2.8-.44l-.5-.16-.44.44-.56.56.18-.96.12-.64-.56-.34C5.14 16.54 4 13.86 4 11c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/>
                                     <circle cx="9" cy="10" r="1.5"/><circle cx="15" cy="10" r="1.5"/>
@@ -337,7 +319,7 @@
 
             {{-- Pedidos disponibles para aceptar --}}
             <div>
-                <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4">Pedidos disponibles</p>
+                <p class="text-xs font-black text-zinc-500 mb-4">Pedidos disponibles</p>
 
                 @if($disponibles->isEmpty())
                     <div class="card p-8 text-center">
@@ -377,7 +359,7 @@
             {{-- Historial --}}
             @if($historial->isNotEmpty())
                 <div>
-                    <p class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-4">Historial reciente</p>
+                    <p class="text-xs font-black text-zinc-500 mb-4">Historial reciente</p>
                     <div class="card overflow-hidden">
                         @foreach($historial as $pedido)
                             <div class="flex items-center gap-4 px-5 py-4 border-b border-white/[0.05] last:border-0">

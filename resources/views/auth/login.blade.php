@@ -15,7 +15,7 @@
 
     {{-- Header con logo y saludo --}}
     <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-brand mb-5 ring-4 ring-brand-500/20">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-brand-500 mb-5">
             <x-application-logo class="w-10 h-10" />
         </div>
         <h1 class="text-3xl font-black text-white" x-text="greeting + ', bienvenido'">Bienvenido de nuevo</h1>
@@ -24,15 +24,15 @@
 
     {{-- Pills de confianza --}}
     <div class="flex items-center justify-center gap-2 mb-8 flex-wrap">
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 rounded-full">
             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
             Acceso seguro
         </span>
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-400 bg-brand-500/10 border border-brand-500/20 px-3 py-1.5 rounded-full">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 rounded-full">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016"/></svg>
             Restaurantes locales
         </span>
-        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 px-3 py-1.5 rounded-full">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 rounded-full">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             Tiempo real
         </span>
@@ -54,7 +54,7 @@
                        x-model="email"
                        @input="emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)"
                        placeholder="tu@correo.com" required autofocus
-                       class="w-full pl-11 pr-11 py-3 rounded-xl text-sm bg-zinc-800/80 border border-white/10 text-zinc-100 placeholder-zinc-600
+                       class="w-full pl-11 pr-11 py-3 rounded-xl text-sm bg-white/[0.03] border border-white/10 text-zinc-100 placeholder-zinc-600
                               focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent
                               transition-all duration-200">
                 {{-- Check de validación --}}
@@ -84,7 +84,7 @@
                 </svg>
                 <input id="password" type="password" x-bind:type="show ? 'text' : 'password'" name="password"
                        placeholder="••••••••" required
-                       class="w-full pl-11 pr-11 py-3 rounded-xl text-sm bg-zinc-800/80 border border-white/10 text-zinc-100 placeholder-zinc-600
+                       class="w-full pl-11 pr-11 py-3 rounded-xl text-sm bg-white/[0.03] border border-white/10 text-zinc-100 placeholder-zinc-600
                               focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent
                               transition-all duration-200">
                 <button type="button" @click="show = !show"
@@ -104,7 +104,7 @@
         {{-- Recordarme --}}
         <div class="flex items-center gap-2.5">
             <input id="remember_me" type="checkbox" name="remember"
-                   class="w-4 h-4 rounded bg-zinc-800 border-zinc-600 text-brand-500 focus:ring-brand-400 focus:ring-offset-gray-950">
+                   class="w-4 h-4 rounded bg-zinc-800 border-zinc-600 text-brand-500 focus:ring-brand-400 focus:ring-offset-zinc-950">
             <label for="remember_me" class="text-sm text-zinc-400 select-none cursor-pointer">Mantener sesión iniciada</label>
         </div>
 
@@ -121,24 +121,24 @@
         </button>
 
         {{-- Acceso rápido de prueba --}}
-        <div class="p-3.5 rounded-xl border border-dashed border-brand-500/25 bg-brand-500/[0.04]">
-            <p class="text-xs text-zinc-500 font-semibold mb-2.5 text-center">🧪 Acceso rápido de prueba</p>
+        <div class="p-3.5 rounded-xl border border-dashed border-white/10">
+            <p class="text-xs text-zinc-500 font-semibold mb-2.5 text-center">Acceso rápido de prueba</p>
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="quickLogin('cliente@test.com')"
-                        class="py-2.5 rounded-lg text-xs font-bold bg-zinc-800/80 border border-white/10 text-zinc-300 hover:border-brand-500/40 hover:text-brand-400 transition-all duration-200">
-                    👤 Cliente
+                        class="py-2.5 rounded-lg text-xs font-bold bg-white/[0.03] border border-white/10 text-zinc-300 hover:border-white/20 hover:text-zinc-100 transition-all duration-200">
+                    Cliente
                 </button>
                 <button type="button" onclick="quickLogin('vendedor@test.com')"
-                        class="py-2.5 rounded-lg text-xs font-bold bg-zinc-800/80 border border-white/10 text-zinc-300 hover:border-brand-500/40 hover:text-brand-400 transition-all duration-200">
-                    🏪 Restaurante
+                        class="py-2.5 rounded-lg text-xs font-bold bg-white/[0.03] border border-white/10 text-zinc-300 hover:border-white/20 hover:text-zinc-100 transition-all duration-200">
+                    Restaurante
                 </button>
                 <button type="button" onclick="quickLogin('domiciliario@test.com')"
-                        class="py-2.5 rounded-lg text-xs font-bold bg-zinc-800/80 border border-white/10 text-zinc-300 hover:border-brand-500/40 hover:text-brand-400 transition-all duration-200">
-                    🛵 Domiciliario
+                        class="py-2.5 rounded-lg text-xs font-bold bg-white/[0.03] border border-white/10 text-zinc-300 hover:border-white/20 hover:text-zinc-100 transition-all duration-200">
+                    Domiciliario
                 </button>
                 <button type="button" onclick="quickLogin('admin@test.com')"
-                        class="py-2.5 rounded-lg text-xs font-bold bg-zinc-800/80 border border-white/10 text-zinc-300 hover:border-brand-500/40 hover:text-brand-400 transition-all duration-200">
-                    ⚙️ Admin
+                        class="py-2.5 rounded-lg text-xs font-bold bg-white/[0.03] border border-white/10 text-zinc-300 hover:border-white/20 hover:text-zinc-100 transition-all duration-200">
+                    Admin
                 </button>
             </div>
         </div>
@@ -151,9 +151,9 @@
         </div>
 
         <a href="{{ route('register') }}"
-           class="flex items-center justify-center gap-2 w-full py-3.5 border border-white/10 bg-zinc-800/50
+           class="flex items-center justify-center gap-2 w-full py-3.5 border border-white/10 bg-white/[0.03]
                   text-zinc-300 text-sm font-bold rounded-xl
-                  hover:border-brand-500/40 hover:text-brand-400 hover:bg-zinc-800
+                  hover:border-white/20 hover:text-zinc-100 hover:bg-zinc-800
                   transition-all duration-200">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
