@@ -32,9 +32,29 @@
             {{-- ── Hero ─────────────────────────────────────────── --}}
             <div class="intro relative overflow-hidden rounded-xl border border-white/[0.07]" style="--rise:22px; --dur:700ms">
                 <div class="hero-bg absolute inset-0"></div>
-                {{-- textura de puntos --}}
 
-                {{-- emojis flotantes (decorativos) --}}
+                {{-- Escena del domicilio según tu pedido: cocinando (humo y moto esperando),
+                     en camino (la moto recorre la ruta) o, sin pedido, un domicilio de ejemplo. --}}
+                <?php
+                    $modoEscena = !$pedidoActivo ? 'ciclo' : ($pedidoActivo->estado === 'en_camino' ? 'en_camino' : 'preparando');
+                    $textoEscena = match ($modoEscena) {
+                        'en_camino'  => 'Tu pedido va en camino',
+                        'preparando' => ($pedidoActivo->restaurante->nombre ?? 'El restaurante') . ' prepara tu pedido',
+                        default      => 'Así llega tu próximo pedido',
+                    };
+                ?>
+                <div class="intro-fade absolute inset-y-0 right-0 w-[46%] hidden md:flex flex-col justify-center pr-8 lg:pr-12" style="--d:350ms">
+                    <div class="pointer-events-none" aria-hidden="true">
+                        @include('partials.escena-domicilio', ['modo' => $modoEscena])
+                    </div>
+                    @if($pedidoActivo)
+                        <a href="{{ route('cliente.pedidos.show', $pedidoActivo) }}" class="self-end mt-3 inline-flex items-center gap-2 text-xs text-zinc-300 hover:text-white transition-colors">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>{{ $textoEscena }} →
+                        </a>
+                    @else
+                        <p class="self-end mt-3 text-xs text-zinc-500">{{ $textoEscena }}</p>
+                    @endif
+                </div>
 
                 <div class="relative z-10 p-8 sm:p-11 max-w-xl">
                     <span class="intro-fade inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full" style="--d:150ms">
