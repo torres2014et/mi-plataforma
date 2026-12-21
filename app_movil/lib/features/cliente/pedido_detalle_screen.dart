@@ -15,6 +15,7 @@ import '../shared/widgets/estado_chip.dart';
 import '../shared/widgets/mapa_pedido.dart';
 import 'widgets/calificar_sheet.dart';
 import 'widgets/estado_timeline.dart';
+import '../shared/widgets/escena_domicilio.dart';
 
 /// Detalle de un pedido: estado, mapa de seguimiento, timeline, items,
 /// totales y (si fue entregado) la opción de calificar.
@@ -33,8 +34,10 @@ class PedidoDetalleScreen extends ConsumerWidget {
       body: asyncPedido.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
-          child: Text('No se pudo cargar el pedido: $e',
-              style: const TextStyle(color: AppColors.error)),
+          child: Text(
+            'No se pudo cargar el pedido: $e',
+            style: const TextStyle(color: AppColors.error),
+          ),
         ),
         data: (pedido) => _Detalle(pedido: pedido),
       ),
@@ -49,7 +52,8 @@ class _Detalle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final mostrarMapa = pedido.estado != EstadoPedido.cancelado &&
+    final mostrarMapa =
+        pedido.estado != EstadoPedido.cancelado &&
         pedido.latEntrega != null &&
         pedido.lngEntrega != null;
 
@@ -64,19 +68,23 @@ class _Detalle extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(pedido.restauranteNombre,
-                      style: text.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3)),
+                  Text(
+                    pedido.restauranteNombre,
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     pedido.createdAt == null
                         ? 'Pedido #${pedido.id}'
                         : 'Pedido #${pedido.id} · ${_fechaCorta(pedido.createdAt!)}',
                     style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12.5),
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ],
               ),
@@ -94,63 +102,88 @@ class _Detalle extends StatelessWidget {
         ],
 
         // Timeline de estados
-        Text('Seguimiento',
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          'Seguimiento',
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 14),
+        if (pedido.estado != EstadoPedido.cancelado) ...[
+          _EscenaPedido(pedido: pedido),
+          const SizedBox(height: 16),
+        ],
         EstadoTimeline(estadoActual: pedido.estado),
         const SizedBox(height: 24),
 
         // Items
-        Text('Productos',
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          'Productos',
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 10),
-        ...pedido.items.map((item) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Insignia de cantidad: brand suave para que cuente como
-                  // píldora y no como un texto suelto al margen.
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.brand.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(7),
+        ...pedido.items.map(
+          (item) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Insignia de cantidad: brand suave para que cuente como
+                // píldora y no como un texto suelto al margen.
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.brand.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    '${item.cantidad}×',
+                    style: const TextStyle(
+                      color: AppColors.brand,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
                     ),
-                    child: Text('${item.cantidad}×',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.nombreProducto,
                         style: const TextStyle(
-                            color: AppColors.brand,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.nombreProducto,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 14)),
-                        if (item.detalle != null) ...[
-                          const SizedBox(height: 3),
-                          Text(item.detalle!,
-                              style: const TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: 12,
-                                  height: 1.35)),
-                        ],
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                      if (item.detalle != null) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          item.detalle!,
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            height: 1.35,
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Text(formatoPesos(item.subtotal),
-                      style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600)),
-                ],
-              ),
-            )),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  formatoPesos(item.subtotal),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         const Divider(height: 24),
 
@@ -182,27 +215,36 @@ class _Detalle extends StatelessWidget {
                   color: AppColors.brand.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.location_on_rounded,
-                    size: 18, color: AppColors.brand),
+                child: const Icon(
+                  Icons.location_on_rounded,
+                  size: 18,
+                  color: AppColors.brand,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('ENTREGAR EN',
-                        style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11,
-                            letterSpacing: 0.8)),
+                    const Text(
+                      'Entregar en',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        letterSpacing: 0,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(pedido.direccionEntrega,
-                        style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13.5,
-                            height: 1.35)),
+                    Text(
+                      pedido.direccionEntrega,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                        height: 1.35,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -219,7 +261,8 @@ class _Detalle extends StatelessWidget {
           _TarjetaCodigoEntrega(pedido: pedido),
 
         // Calificación (solo para entregados)
-        if (pedido.estado == EstadoPedido.entregado) _AccionCalificar(pedido: pedido),
+        if (pedido.estado == EstadoPedido.entregado)
+          _AccionCalificar(pedido: pedido),
       ],
     );
   }
@@ -238,8 +281,7 @@ class _TarjetaCodigoEntrega extends ConsumerStatefulWidget {
       _TarjetaCodigoEntregaState();
 }
 
-class _TarjetaCodigoEntregaState
-    extends ConsumerState<_TarjetaCodigoEntrega> {
+class _TarjetaCodigoEntregaState extends ConsumerState<_TarjetaCodigoEntrega> {
   bool _confirmando = false;
 
   Future<void> _confirmarManual() async {
@@ -255,16 +297,17 @@ class _TarjetaCodigoEntregaState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-                '✅ ¡Entrega confirmada! El restaurante y tu domiciliario fueron notificados.'),
+              '✅ ¡Entrega confirmada! El restaurante y tu domiciliario fueron notificados.',
+            ),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _confirmando = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo confirmar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('No se pudo confirmar: $e')));
       }
     }
   }
@@ -299,19 +342,25 @@ class _TarjetaCodigoEntregaState
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Eyebrow para que el cliente sepa exactamente qué hacer.
-          const Text('MUÉSTRALE ESTE CÓDIGO',
-              style: TextStyle(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
-                  letterSpacing: 0.8)),
+          const Text(
+            'Muéstrale este código',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+              letterSpacing: 0,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text('al domiciliario al recibir el pedido',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12.5,
-                  height: 1.3)),
+          Text(
+            'al domiciliario al recibir el pedido',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.5,
+              height: 1.3,
+            ),
+          ),
           const SizedBox(height: 16),
 
           // QR sobre fondo blanco — necesario para que se escanee bien.
@@ -339,21 +388,26 @@ class _TarjetaCodigoEntregaState
           const SizedBox(height: 16),
 
           // Código en texto grande — por si el domiciliario lo escribe a mano.
-          Text(codigo,
-              style: const TextStyle(
-                  color: AppColors.brand,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 28,
-                  letterSpacing: 6,
-                  fontFamilyFallback: ['monospace'])),
+          Text(
+            codigo,
+            style: const TextStyle(
+              color: AppColors.brand,
+              fontWeight: FontWeight.w700,
+              fontSize: 28,
+              letterSpacing: 6,
+              fontFamilyFallback: ['monospace'],
+            ),
+          ),
           const SizedBox(height: 6),
           const Text(
-              'El domiciliario escanea el QR o escribe el código.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  height: 1.4)),
+            'El domiciliario escanea el QR o escribe el código.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
 
           // Respaldo: por si el escaneo no funciona, el cliente puede cerrar
           // la entrega manualmente. Más discreto que un BrandButton.
@@ -361,9 +415,11 @@ class _TarjetaCodigoEntregaState
           TextButton.icon(
             onPressed: _confirmando ? null : _confirmarManual,
             icon: const Icon(Icons.check_circle_outline, size: 18),
-            label: Text(_confirmando
-                ? 'Confirmando…'
-                : 'Sí, ya lo recibí (cerrar manualmente)'),
+            label: Text(
+              _confirmando
+                  ? 'Confirmando…'
+                  : 'Sí, ya lo recibí (cerrar manualmente)',
+            ),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
             ),
@@ -378,8 +434,7 @@ class _TarjetaCodigoEntregaState
 class _RespaldoManual extends StatelessWidget {
   final bool confirmando;
   final VoidCallback onConfirmar;
-  const _RespaldoManual(
-      {required this.confirmando, required this.onConfirmar});
+  const _RespaldoManual({required this.confirmando, required this.onConfirmar});
 
   @override
   Widget build(BuildContext context) {
@@ -387,22 +442,28 @@ class _RespaldoManual extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.success.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.success.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('¿Ya recibiste tu pedido?',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+          Text(
+            '¿Ya recibiste tu pedido?',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+          ),
           const SizedBox(height: 8),
           const Text(
-              'Confírmalo cuando lo tengas en mano para cerrar la entrega.',
-              style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                  height: 1.4)),
+            'Confírmalo cuando lo tengas en mano para cerrar la entrega.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
           const SizedBox(height: 14),
           BrandButton(
             label: confirmando ? 'Confirmando…' : 'Sí, ya lo recibí',
@@ -435,8 +496,9 @@ class _MapaSectionState extends ConsumerState<_MapaSection> {
   @override
   Widget build(BuildContext context) {
     final pedido = widget.pedido;
-    final asyncRestaurante =
-        ref.watch(restauranteDetalleProvider(pedido.restauranteId));
+    final asyncRestaurante = ref.watch(
+      restauranteDetalleProvider(pedido.restauranteId),
+    );
     final recorrido = ref.watch(rutaPedidoProvider(pedido.id)).asData?.value;
 
     final enCamino = pedido.estado == EstadoPedido.enCamino;
@@ -446,7 +508,9 @@ class _MapaSectionState extends ConsumerState<_MapaSection> {
       if (_salioEnviado) return;
       if (next.asData?.value.estado == EstadoPedido.enCamino) {
         _salioEnviado = true;
-        ref.read(notificacionServiceProvider).pedidoSalio(
+        ref
+            .read(notificacionServiceProvider)
+            .pedidoSalio(
               pedidoId: pedido.id,
               restaurante: pedido.restauranteNombre,
             );
@@ -463,10 +527,14 @@ class _MapaSectionState extends ConsumerState<_MapaSection> {
         final pos = next.asData?.value;
         if (pos == null) return;
         final metros = const Distance()(
-            pos, LatLng(pedido.latEntrega!, pedido.lngEntrega!));
+          pos,
+          LatLng(pedido.latEntrega!, pedido.lngEntrega!),
+        );
         if (metros <= 250) {
           _porLlegarEnviado = true;
-          ref.read(notificacionServiceProvider).pedidoPorLlegar(
+          ref
+              .read(notificacionServiceProvider)
+              .pedidoPorLlegar(
                 pedidoId: pedido.id,
                 restaurante: pedido.restauranteNombre,
               );
@@ -486,7 +554,7 @@ class _MapaSectionState extends ConsumerState<_MapaSection> {
           // Mapa enmarcado con sombra doble para darle profundidad.
           DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.35),
@@ -510,34 +578,37 @@ class _MapaSectionState extends ConsumerState<_MapaSection> {
           ),
           if (recorrido != null && recorrido.tieneEstimado) ...[
             const SizedBox(height: 14),
-            Builder(builder: (_) {
-              // Tiempo de viaje según el medio del domiciliario (no el genérico
-              // de OSRM): así una bici tarda más que una moto a igual distancia.
-              final viaje =
-                  pedido.medioTransporte.tiempoSegundos(recorrido.distanciaMetros);
-              final cocina = restaurante.tiempoPreparacionMin * 60.0;
-              // Mientras se cocina, el estimado suma cocina + viaje; ya en
-              // camino la comida está lista y solo queda el viaje.
-              final eta = enCamino ? viaje : viaje + cocina;
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  _EstimadoChip(
-                    icono: pedido.medioTransporte.icono,
-                    texto: formatoDistancia(recorrido.distanciaMetros),
-                  ),
-                  if (pedido.estado.estaActivo)
+            Builder(
+              builder: (_) {
+                // Tiempo de viaje según el medio del domiciliario (no el genérico
+                // de OSRM): así una bici tarda más que una moto a igual distancia.
+                final viaje = pedido.medioTransporte.tiempoSegundos(
+                  recorrido.distanciaMetros,
+                );
+                final cocina = restaurante.tiempoPreparacionMin * 60.0;
+                // Mientras se cocina, el estimado suma cocina + viaje; ya en
+                // camino la comida está lista y solo queda el viaje.
+                final eta = enCamino ? viaje : viaje + cocina;
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
                     _EstimadoChip(
-                      icono: Icons.schedule,
-                      texto: enCamino
-                          ? '${formatoDuracion(viaje)} aprox.'
-                          : 'Llega en ${formatoDuracion(eta)}',
-                      destacado: enCamino,
+                      icono: pedido.medioTransporte.icono,
+                      texto: formatoDistancia(recorrido.distanciaMetros),
                     ),
-                ],
-              );
-            }),
+                    if (pedido.estado.estaActivo)
+                      _EstimadoChip(
+                        icono: Icons.schedule,
+                        texto: enCamino
+                            ? '${formatoDuracion(viaje)} aprox.'
+                            : 'Llega en ${formatoDuracion(eta)}',
+                        destacado: enCamino,
+                      ),
+                  ],
+                );
+              },
+            ),
           ],
           if (enCamino) ...[
             const SizedBox(height: 14),
@@ -570,7 +641,7 @@ class _EstimadoChip extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Brand.c400, Brand.c600],
+                colors: [Brand.c500, Brand.c500],
               )
             : null,
         color: destacado ? null : AppColors.surface,
@@ -579,7 +650,7 @@ class _EstimadoChip extends StatelessWidget {
         boxShadow: destacado
             ? [
                 BoxShadow(
-                  color: Brand.c500.withValues(alpha: 0.35),
+                  color: Colors.transparent,
                   blurRadius: 14,
                   offset: const Offset(0, 5),
                 ),
@@ -589,16 +660,21 @@ class _EstimadoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icono,
-              size: 16,
-              color: destacado ? Colors.white : AppColors.brand),
+          Icon(
+            icono,
+            size: 16,
+            color: destacado ? Colors.white : AppColors.brand,
+          ),
           const SizedBox(width: 6),
-          Text(texto,
-              style: TextStyle(
-                  color: destacado ? Colors.white : AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  letterSpacing: -0.1)),
+          Text(
+            texto,
+            style: TextStyle(
+              color: destacado ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              letterSpacing: -0.1,
+            ),
+          ),
         ],
       ),
     );
@@ -630,26 +706,35 @@ class _TarjetaEnCamino extends StatelessWidget {
               color: AppColors.success.withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
-            child: Icon(pedido.medioTransporte.icono,
-                size: 22, color: AppColors.success),
+            child: Icon(
+              pedido.medioTransporte.icono,
+              size: 22,
+              color: AppColors.success,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Tu domiciliario va en camino',
-                    style: TextStyle(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
-                        letterSpacing: -0.2)),
+                const Text(
+                  'Tu domiciliario va en camino',
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.5,
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(pedido.medioTransporte.frase,
-                    style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                        height: 1.3)),
+                Text(
+                  pedido.medioTransporte.frase,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.3,
+                  ),
+                ),
               ],
             ),
           ),
@@ -676,8 +761,10 @@ class _AccionCalificar extends StatelessWidget {
           children: [
             Icon(Icons.check_circle, color: AppColors.success, size: 20),
             SizedBox(width: 10),
-            Text('¡Gracias! Ya calificaste este pedido.',
-                style: TextStyle(color: AppColors.success)),
+            Text(
+              '¡Gracias! Ya calificaste este pedido.',
+              style: TextStyle(color: AppColors.success),
+            ),
           ],
         ),
       );
@@ -717,36 +804,55 @@ class _Linea extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(etiqueta,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  letterSpacing: -0.2)),
-          Text(formatoPesos(valor),
-              style: const TextStyle(
-                  color: AppColors.brand,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 19,
-                  letterSpacing: -0.3)),
+          Text(
+            etiqueta,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              letterSpacing: -0.2,
+            ),
+          ),
+          Text(
+            formatoPesos(valor),
+            style: const TextStyle(
+              color: AppColors.brand,
+              fontWeight: FontWeight.w600,
+              fontSize: 19,
+              letterSpacing: -0.3,
+            ),
+          ),
         ],
       );
     }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(etiqueta,
-            style: const TextStyle(color: AppColors.textSecondary)),
-        Text(formatoPesos(valor),
-            style: const TextStyle(
-                color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+        Text(etiqueta, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(
+          formatoPesos(valor),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
 }
 
 const _meses = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
 ];
 
 /// Formato amigable para la fecha del pedido: "28 may · 6:48 PM".
@@ -755,4 +861,45 @@ String _fechaCorta(DateTime d) {
   final ampm = d.hour < 12 ? 'AM' : 'PM';
   final minutos = d.minute.toString().padLeft(2, '0');
   return '${d.day} ${_meses[d.month - 1]} · $hora12:$minutos $ampm';
+}
+
+/// Escena animada del domicilio que cuenta en qué va el pedido: la cocina
+/// echando humo, la moto en camino o el check en la casa.
+class _EscenaPedido extends StatelessWidget {
+  final Pedido pedido;
+  const _EscenaPedido({required this.pedido});
+
+  @override
+  Widget build(BuildContext context) {
+    final (modo, texto) = switch (pedido.estado) {
+      EstadoPedido.enCamino => (ModoEscena.enCamino, 'Tu pedido va en camino'),
+      EstadoPedido.entregado => (ModoEscena.entregado, 'Pedido entregado'),
+      _ => (
+        ModoEscena.preparando,
+        '${pedido.restauranteNombre} prepara tu pedido',
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          EscenaDomicilio(modo: modo),
+          const SizedBox(height: 8),
+          Text(
+            texto,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -68,12 +68,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() => _sugerencias = []);
   }
 
-  void _actualizarDireccionDesdeMapa(LatLng punto,
-      {bool conDebounce = false}) {
+  void _actualizarDireccionDesdeMapa(LatLng punto, {bool conDebounce = false}) {
     _debounceReverse?.cancel();
     if (conDebounce) {
-      _debounceReverse =
-          Timer(const Duration(milliseconds: 600), () => _hacerReverse(punto));
+      _debounceReverse = Timer(
+        const Duration(milliseconds: 600),
+        () => _hacerReverse(punto),
+      );
     } else {
       _hacerReverse(punto);
     }
@@ -88,17 +89,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       setState(() => _ubicacion = pos);
       // Resuelve la dirección de ese punto y la mete en el campo.
       _actualizarDireccionDesdeMapa(pos);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(_snackSuccess('Ubicación de entrega fijada 📍'));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(_snackSuccess('Ubicación de entrega fijada 📍'));
     } on UbicacionException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(_snackError(e.mensaje));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          _snackError('No se pudo obtener la ubicación: $e'),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_snackError('No se pudo obtener la ubicación: $e'));
       }
     } finally {
       if (mounted) setState(() => _ubicando = false);
@@ -113,8 +115,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       setState(() => _sugerencias = []);
       return;
     }
-    _debounce =
-        Timer(const Duration(milliseconds: 450), () => _buscarSugerencias(t));
+    _debounce = Timer(
+      const Duration(milliseconds: 450),
+      () => _buscarSugerencias(t),
+    );
   }
 
   Future<void> _buscarSugerencias(String texto) async {
@@ -143,28 +147,32 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final direccion = _direccionCtrl.text.trim();
 
     if (direccion.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        _snackInfo('Escribe una dirección de entrega'),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(_snackInfo('Escribe una dirección de entrega'));
       return;
     }
 
     setState(() => _enviando = true);
     try {
       final items = carrito.items
-          .map((ci) => PedidoItem(
-                id: 0,
-                productoId: ci.producto.id,
-                nombreProducto: ci.producto.nombre,
-                cantidad: ci.cantidad,
-                precioUnitario: ci.precioUnitario,
-                detalle: ci.descripcionOpciones.isEmpty
-                    ? null
-                    : ci.descripcionOpciones,
-              ))
+          .map(
+            (ci) => PedidoItem(
+              id: 0,
+              productoId: ci.producto.id,
+              nombreProducto: ci.producto.nombre,
+              cantidad: ci.cantidad,
+              precioUnitario: ci.precioUnitario,
+              detalle: ci.descripcionOpciones.isEmpty
+                  ? null
+                  : ci.descripcionOpciones,
+            ),
+          )
           .toList();
 
-      await ref.read(pedidoServiceProvider).crearPedido(
+      await ref
+          .read(pedidoServiceProvider)
+          .crearPedido(
             restauranteId: carrito.restauranteId!,
             items: items,
             costoDomicilio: carrito.costoDomicilio,
@@ -180,13 +188,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
       if (!mounted) return;
       context.go(Rutas.cliente);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(_snackSuccess('¡Pedido confirmado! 🎉'));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(_snackSuccess('¡Pedido confirmado! 🎉'));
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          _snackError('No se pudo crear el pedido: $e'),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_snackError('No se pudo crear el pedido: $e'));
       }
     } finally {
       if (mounted) setState(() => _enviando = false);
@@ -248,7 +257,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     height: 18,
                                     width: 18,
                                     child: CircularProgressIndicator(
-                                        strokeWidth: 2.2),
+                                      strokeWidth: 2.2,
+                                    ),
                                   ),
                                 )
                               : const Icon(Icons.search),
@@ -305,7 +315,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     height: 14,
                                     width: 14,
                                     child: CircularProgressIndicator(
-                                        strokeWidth: 2.2),
+                                      strokeWidth: 2.2,
+                                    ),
                                   )
                                 : const Icon(Icons.my_location, size: 16),
                             label: const Text('Mi ubicación'),
@@ -352,16 +363,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: Column(
                     children: [
                       _LineaResumen(
-                          etiqueta: 'Subtotal', valor: carrito.subtotal),
+                        etiqueta: 'Subtotal',
+                        valor: carrito.subtotal,
+                      ),
                       const SizedBox(height: 8),
                       _LineaResumen(
-                          etiqueta: 'Costo de domicilio',
-                          valor: carrito.costoDomicilio),
+                        etiqueta: 'Costo de domicilio',
+                        valor: carrito.costoDomicilio,
+                      ),
                       Divider(height: 22, color: AppColors.border),
                       _LineaResumen(
-                          etiqueta: 'Total',
-                          valor: carrito.total,
-                          destacar: true),
+                        etiqueta: 'Total',
+                        valor: carrito.total,
+                        destacar: true,
+                      ),
                     ],
                   ),
                 ),
@@ -388,8 +403,11 @@ class _CabeceraRestaurante extends StatelessWidget {
   final String nombre;
   final String? imagenUrl;
   final int items;
-  const _CabeceraRestaurante(
-      {required this.nombre, this.imagenUrl, required this.items});
+  const _CabeceraRestaurante({
+    required this.nombre,
+    this.imagenUrl,
+    required this.items,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +432,11 @@ class _CabeceraRestaurante extends StatelessWidget {
               height: 52,
               width: 52,
               child: ImagenPlaceholder(
-                  texto: nombre, url: imagenUrl, height: 52, iconSize: 22),
+                texto: nombre,
+                url: imagenUrl,
+                height: 52,
+                iconSize: 22,
+              ),
             ),
           ),
         ),
@@ -423,23 +445,33 @@ class _CabeceraRestaurante extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('TU PEDIDO EN',
-                  style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10.5,
-                      letterSpacing: 0.8)),
+              const Text(
+                'Tu pedido en',
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10.5,
+                  letterSpacing: 0,
+                ),
+              ),
               const SizedBox(height: 3),
-              Text(nombre,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+              Text(
+                nombre,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text('$items artículo${items == 1 ? "" : "s"}',
-                  style: text.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500)),
+              Text(
+                '$items artículo${items == 1 ? "" : "s"}',
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
         ),
@@ -462,18 +494,21 @@ class _Seccion extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 6, bottom: 10),
-          child: Text(titulo.toUpperCase(),
-              style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
-                  letterSpacing: 0.8)),
+          child: Text(
+            titulo,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+              letterSpacing: 0,
+            ),
+          ),
         ),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
@@ -510,29 +545,32 @@ class _ItemRow extends ConsumerWidget {
                 height: 50,
                 width: 50,
                 child: ImagenPlaceholder(
-                    texto: p.nombre,
-                    categoria: p.categoria,
-                    url: p.imagenUrl,
-                    height: 50,
-                    iconSize: 20),
+                  texto: p.nombre,
+                  categoria: p.categoria,
+                  url: p.imagenUrl,
+                  height: 50,
+                  iconSize: 20,
+                ),
               ),
             ),
             Positioned(
               top: -4,
               right: -4,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
                   color: AppColors.brand,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: AppColors.card, width: 1.5),
                 ),
-                child: Text('${item.cantidad}×',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800)),
+                child: Text(
+                  '${item.cantidad}×',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ],
@@ -547,35 +585,48 @@ class _ItemRow extends ConsumerWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Expanded(
-                    child: Text(p.nombre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2)),
-                  ),
-                  Text(formatoPesos(item.subtotal),
+                    child: Text(
+                      p.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2)),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    formatoPesos(item.subtotal),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ],
               ),
               if (item.descripcionOpciones.isNotEmpty) ...[
                 const SizedBox(height: 3),
-                Text(item.descripcionOpciones,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        height: 1.35)),
+                Text(
+                  item.descripcionOpciones,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                    height: 1.35,
+                  ),
+                ),
               ],
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text(formatoPesos(item.precioUnitario),
-                      style: const TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13)),
+                  Text(
+                    formatoPesos(item.precioUnitario),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
                   const Spacer(),
                   CantidadStepper(
                     size: 28,
@@ -591,8 +642,11 @@ class _ItemRow extends ConsumerWidget {
                   IconButton(
                     tooltip: 'Quitar del carrito',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.delete_outline,
-                        size: 20, color: AppColors.error),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 20,
+                      color: AppColors.error,
+                    ),
                     onPressed: () => ref
                         .read(carritoProvider.notifier)
                         .quitarLinea(item.lineId),
@@ -649,7 +703,7 @@ class _OpcionPago extends StatelessWidget {
             boxShadow: activo
                 ? [
                     BoxShadow(
-                      color: Brand.c500.withValues(alpha: 0.3),
+                      color: Colors.transparent,
                       blurRadius: 14,
                       offset: const Offset(0, 5),
                     ),
@@ -658,15 +712,19 @@ class _OpcionPago extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Icon(icono,
-                  color: activo ? AppColors.brand : AppColors.textSecondary),
+              Icon(
+                icono,
+                color: activo ? AppColors.brand : AppColors.textSecondary,
+              ),
               const SizedBox(height: 6),
-              Text(label,
-                  style: TextStyle(
-                    color: activo ? AppColors.brand : AppColors.textSecondary,
-                    fontWeight: activo ? FontWeight.w800 : FontWeight.w600,
-                    letterSpacing: -0.1,
-                  )),
+              Text(
+                label,
+                style: TextStyle(
+                  color: activo ? AppColors.brand : AppColors.textSecondary,
+                  fontWeight: activo ? FontWeight.w600 : FontWeight.w600,
+                  letterSpacing: -0.1,
+                ),
+              ),
             ],
           ),
         ),
@@ -694,28 +752,37 @@ class _LineaResumen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(etiqueta,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  letterSpacing: -0.2)),
-          Text(formatoPesos(valor),
-              style: const TextStyle(
-                  color: AppColors.brand,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 19,
-                  letterSpacing: -0.3)),
+          Text(
+            etiqueta,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              letterSpacing: -0.2,
+            ),
+          ),
+          Text(
+            formatoPesos(valor),
+            style: const TextStyle(
+              color: AppColors.brand,
+              fontWeight: FontWeight.w600,
+              fontSize: 19,
+              letterSpacing: -0.3,
+            ),
+          ),
         ],
       );
     }
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(etiqueta,
-            style: const TextStyle(color: AppColors.textSecondary)),
-        Text(formatoPesos(valor),
-            style: const TextStyle(
-                color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+        Text(etiqueta, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(
+          formatoPesos(valor),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
@@ -744,12 +811,17 @@ class _ListaSugerencias extends StatelessWidget {
               onTap: () => onElegir(sugerencias[i]),
               borderRadius: BorderRadius.circular(12),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
-                    const Icon(Icons.place_outlined,
-                        size: 18, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -822,63 +894,67 @@ class _SelectorUbicacionState extends State<_SelectorUbicacion> {
         child: Stack(
           children: [
             FlutterMap(
-          mapController: _mapCtrl,
-          options: MapOptions(
-            initialCenter: punto ?? _ubate,
-            initialZoom: punto == null ? 14 : 16,
-            onTap: (_, p) => widget.onMover(p),
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
-            ),
-          ),
-          children: [
-            ...MapaTiles.capas(_estilo),
-            if (punto != null)
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: punto,
-                    width: 44,
-                    height: 44,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Brand.c400, Brand.c600],
-                        ),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Brand.c500.withValues(alpha: 0.55),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.location_on,
-                          color: Colors.white, size: 22),
-                    ),
-                  ),
-                ],
+              mapController: _mapCtrl,
+              options: MapOptions(
+                initialCenter: punto ?? _ubate,
+                initialZoom: punto == null ? 14 : 16,
+                onTap: (_, p) => widget.onMover(p),
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                ),
               ),
-          ],
+              children: [
+                ...MapaTiles.capas(_estilo),
+                if (punto != null)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: punto,
+                        width: 44,
+                        height: 44,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Brand.c500, Brand.c500],
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.transparent,
+                                blurRadius: 14,
+                                offset: const Offset(0, 4),
+                              ),
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.location_on,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
             ),
             Positioned(
               top: 8,
               right: 8,
               child: BotonEstiloMapa(
                 estilo: _estilo,
-                onToggle: () => setState(() => _estilo =
-                    _estilo == EstiloMapa.calles
-                        ? EstiloMapa.satelite
-                        : EstiloMapa.calles),
+                onToggle: () => setState(
+                  () => _estilo = _estilo == EstiloMapa.calles
+                      ? EstiloMapa.satelite
+                      : EstiloMapa.calles,
+                ),
               ),
             ),
           ],
@@ -899,11 +975,16 @@ class _CarritoVacio extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.shopping_cart_outlined,
-                size: 56, color: AppColors.textMuted),
+            Icon(
+              Icons.shopping_cart_outlined,
+              size: 56,
+              color: AppColors.textMuted,
+            ),
             SizedBox(height: 12),
-            Text('Tu carrito está vacío',
-                style: TextStyle(color: AppColors.textSecondary)),
+            Text(
+              'Tu carrito está vacío',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ],
         ),
       ),
@@ -912,8 +993,7 @@ class _CarritoVacio extends StatelessWidget {
 }
 
 /// SnackBar premium: tarjeta flotante con borde de color e ícono.
-SnackBar _snack(String texto,
-    {required IconData icono, required Color color}) {
+SnackBar _snack(String texto, {required IconData icono, required Color color}) {
   return SnackBar(
     behavior: SnackBarBehavior.floating,
     backgroundColor: AppColors.surface,
@@ -927,8 +1007,10 @@ SnackBar _snack(String texto,
         Icon(icono, color: color, size: 20),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(texto,
-              style: const TextStyle(color: AppColors.textPrimary)),
+          child: Text(
+            texto,
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
         ),
       ],
     ),

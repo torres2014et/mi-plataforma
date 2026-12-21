@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Fondo del login/registro: **mesh gradient animado** (estilo iOS 18 / Apple
-/// Vision Pro). Cinco blobs blureados de paleta amplia — naranja brand,
-/// naranja oscuro, magenta, púrpura profundo y ámbar — derivan en patrones
-/// independientes de seno/coseno y se mezclan como una pintura líquida sobre
-/// un fondo casi negro. Cinematográfico, sin distraer al formulario.
+/// Fondo del login/registro en el estilo "Noche" de la web
+/// (`partials/fondo-animado`): fondo casi negro, una **cuadrícula tenue que
+/// se desvanece** hacia los bordes y que se desliza muy despacio, y **dos
+/// luces suaves** (una naranja de marca y una blanca fría) que derivan detrás.
+/// Sin morados ni magentas: el naranja queda como único acento.
 ///
 /// Es todo pintura (sin imágenes ni red), así que funciona offline. El [child]
 /// se dibuja encima.
@@ -26,21 +26,13 @@ class _FondoAnimadoState extends State<FondoAnimado>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
 
-  // Paleta del mesh: dos tonos de marca + magenta + púrpura para profundidad
-  // fría + ámbar para highlights cálidos.
-  static const _naranja = Brand.c500;
-  static const _naranjaOscuro = Brand.c700;
-  static const _magenta = Color(0xFFC1276B);
-  static const _purpura = Color(0xFF4A1D7A);
-  static const _ambar = Brand.c300;
-
   @override
   void initState() {
     super.initState();
-    // Ciclo largo: los blobs derivan lentamente, no llaman la atención.
+    // Ciclo largo: las luces derivan lentamente, no llaman la atención.
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 18),
+      duration: const Duration(seconds: 24),
     )..repeat();
   }
 
@@ -57,10 +49,10 @@ class _FondoAnimadoState extends State<FondoAnimado>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Mesh: blobs detrás de un blur fuerte para que se mezclen.
+          // Luces: dos manchas difusas detrás de un blur fuerte.
           RepaintBoundary(
             child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 90, sigmaY: 90),
+              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
               child: AnimatedBuilder(
                 animation: _ctrl,
                 builder: (context, _) {
@@ -68,55 +60,25 @@ class _FondoAnimadoState extends State<FondoAnimado>
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Blob 1 — naranja principal, arriba derecha
-                      _blob(
+                      // Naranja de marca, arriba a la derecha.
+                      _luz(
                         Alignment(
-                          0.75 + 0.35 * math.sin(t * 0.85),
-                          -0.85 + 0.30 * math.cos(t * 0.7),
+                          0.65 + 0.30 * math.sin(t),
+                          -0.90 + 0.20 * math.cos(t),
                         ),
-                        _naranja,
-                        520,
-                        0.70,
+                        Brand.c500,
+                        460,
+                        0.30,
                       ),
-                      // Blob 2 — magenta, izquierda media (movimiento opuesto)
-                      _blob(
+                      // Blanca fría, abajo a la izquierda (movimiento opuesto).
+                      _luz(
                         Alignment(
-                          -0.80 + 0.45 * math.cos(t * 0.6),
-                          -0.10 + 0.40 * math.sin(t * 0.9),
+                          -0.70 + 0.30 * math.cos(t),
+                          0.80 + 0.20 * math.sin(t),
                         ),
-                        _magenta,
-                        500,
-                        0.60,
-                      ),
-                      // Blob 3 — púrpura profundo, abajo izquierda
-                      _blob(
-                        Alignment(
-                          -0.60 + 0.55 * math.sin(t * 1.1 + 0.7),
-                          0.85 + 0.25 * math.cos(t * 0.75),
-                        ),
-                        _purpura,
-                        560,
-                        0.65,
-                      ),
-                      // Blob 4 — naranja oscuro, abajo derecha
-                      _blob(
-                        Alignment(
-                          0.70 + 0.35 * math.cos(t * 0.95 + 1.4),
-                          0.70 + 0.30 * math.sin(t * 0.8),
-                        ),
-                        _naranjaOscuro,
-                        480,
-                        0.55,
-                      ),
-                      // Blob 5 — ámbar, highlight central (más pequeño y rápido)
-                      _blob(
-                        Alignment(
-                          0.10 + 0.65 * math.sin(t * 1.3),
-                          0.05 + 0.55 * math.cos(t * 1.15),
-                        ),
-                        _ambar,
-                        360,
-                        0.42,
+                        AppColors.textPrimary,
+                        420,
+                        0.07,
                       ),
                     ],
                   );
@@ -124,20 +86,20 @@ class _FondoAnimadoState extends State<FondoAnimado>
               ),
             ),
           ),
-          // Velo oscuro encima para que el formulario tenga contraste sin
-          // perder la riqueza del mesh.
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.black.withValues(alpha: 0.05),
-                    Colors.black.withValues(alpha: 0.25),
-                  ],
-                  stops: const [0.0, 0.5, 1.0],
+          // Cuadrícula que se desliza en diagonal y se desvanece en los bordes.
+          RepaintBoundary(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => const RadialGradient(
+                center: Alignment(0, -0.35),
+                radius: 0.95,
+                colors: [Colors.white, Colors.transparent],
+              ).createShader(r),
+              child: AnimatedBuilder(
+                animation: _ctrl,
+                builder: (context, _) => CustomPaint(
+                  painter: _Cuadricula(_ctrl.value),
+                  size: Size.infinite,
                 ),
               ),
             ),
@@ -148,9 +110,8 @@ class _FondoAnimadoState extends State<FondoAnimado>
     );
   }
 
-  /// Un blob: círculo con [RadialGradient] que se desvanece en los bordes.
-  /// El blur global se encarga de mezclarlo con los demás.
-  Widget _blob(Alignment align, Color color, double d, double op) {
+  /// Una luz: círculo con [RadialGradient] que se desvanece en los bordes.
+  Widget _luz(Alignment align, Color color, double d, double op) {
     return Align(
       alignment: align,
       child: Container(
@@ -168,4 +129,30 @@ class _FondoAnimadoState extends State<FondoAnimado>
       ),
     );
   }
+}
+
+/// Líneas de 1 px cada 36 px, blanco al 5 %, desplazadas una celda por ciclo.
+class _Cuadricula extends CustomPainter {
+  final double avance;
+
+  _Cuadricula(this.avance);
+
+  static const _paso = 36.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pincel = Paint()
+      ..color = Colors.white.withValues(alpha: 0.05)
+      ..strokeWidth = 1;
+    final d = avance * _paso;
+    for (double x = -_paso + d; x < size.width; x += _paso) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), pincel);
+    }
+    for (double y = -_paso + d; y < size.height; y += _paso) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), pincel);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Cuadricula old) => old.avance != avance;
 }

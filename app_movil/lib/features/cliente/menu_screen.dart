@@ -28,8 +28,9 @@ class MenuScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncRestaurante =
-        ref.watch(restauranteDetalleProvider(restauranteId));
+    final asyncRestaurante = ref.watch(
+      restauranteDetalleProvider(restauranteId),
+    );
     final carrito = ref.watch(carritoProvider);
 
     return Scaffold(
@@ -39,9 +40,11 @@ class MenuScreen extends ConsumerWidget {
           error: (e, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text('No se pudo cargar el menú: $e',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.error)),
+              child: Text(
+                'No se pudo cargar el menú: $e',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.error),
+              ),
             ),
           ),
           data: (restaurante) => _Contenido(restaurante: restaurante),
@@ -99,15 +102,21 @@ class _Contenido extends StatelessWidget {
               StretchMode.zoomBackground,
               StretchMode.fadeTitle,
             ],
-            titlePadding:
-                const EdgeInsets.only(left: 64, bottom: 14, right: 64),
-            title: Text(restaurante.nombre,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    letterSpacing: -0.2)),
+            titlePadding: const EdgeInsets.only(
+              left: 64,
+              bottom: 14,
+              right: 64,
+            ),
+            title: Text(
+              restaurante.nombre,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                letterSpacing: -0.2,
+              ),
+            ),
             background: Stack(
               fit: StackFit.expand,
               children: [
@@ -151,9 +160,13 @@ class _Contenido extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(restaurante.descripcion,
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, height: 1.4)),
+                Text(
+                  restaurante.descripcion,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 // Meta del restaurante: categoría + rating + tiempo + envío.
                 Wrap(
@@ -186,13 +199,20 @@ class _Contenido extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.location_on_outlined,
-                        size: 18, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(restaurante.direccion,
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 13.5)),
+                      child: Text(
+                        restaurante.direccion,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13.5,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -216,23 +236,27 @@ class _Contenido extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Brand.c400, Brand.c600],
+                        colors: [Brand.c500, Brand.c500],
                       ),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text(categoria,
-                      style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2)),
+                  Text(
+                    categoria,
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     '· ${restaurante.productos.where((p) => p.categoria == categoria).length}',
                     style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13),
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -240,10 +264,11 @@ class _Contenido extends StatelessWidget {
           ),
           SliverList.list(
             children: [
-              for (final (i, p) in restaurante.productos
-                  .where((p) => p.categoria == categoria)
-                  .toList()
-                  .indexed)
+              for (final (i, p)
+                  in restaurante.productos
+                      .where((p) => p.categoria == categoria)
+                      .toList()
+                      .indexed)
                 AparicionAnimada(
                   delay: AparicionAnimada.escalonado(i),
                   child: _ProductoTile(producto: p, restaurante: restaurante),
@@ -281,9 +306,14 @@ class _EstadoApertura extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 7),
-          Text(abierto ? 'Abierto' : 'Cerrado',
-              style: TextStyle(
-                  fontSize: 13, color: color, fontWeight: FontWeight.w700)),
+          Text(
+            abierto ? 'Abierto' : 'Cerrado',
+            style: TextStyle(
+              fontSize: 13,
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -309,11 +339,14 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: 15, color: colorIcono ?? AppColors.textSecondary),
           const SizedBox(width: 6),
-          Text(texto,
-              style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            texto,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -353,28 +386,37 @@ class _ProductoTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(producto.nombre,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          letterSpacing: -0.1)),
+                  Text(
+                    producto.nombre,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(producto.descripcion,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                          height: 1.35)),
+                  Text(
+                    producto.descripcion,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Text(formatoPesos(producto.precio),
-                          style: const TextStyle(
-                              color: AppColors.brand,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15.5,
-                              letterSpacing: -0.2)),
+                      Text(
+                        formatoPesos(producto.precio),
+                        style: const TextStyle(
+                          color: AppColors.brand,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15.5,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                       if (producto.personalizable) ...[
                         const SizedBox(width: 8),
                         const _SelloPersonalizable(),
@@ -458,7 +500,8 @@ class _ProductoTile extends ConsumerWidget {
       child: CantidadStepper(
         size: 30,
         cantidad: cantidad,
-        onMas: () => ref.read(carritoProvider.notifier).incrementar(producto.id),
+        onMas: () =>
+            ref.read(carritoProvider.notifier).incrementar(producto.id),
         onMenos: () =>
             ref.read(carritoProvider.notifier).decrementar(producto.id),
       ),
@@ -489,11 +532,14 @@ class _SelloPersonalizable extends StatelessWidget {
         children: [
           Icon(Icons.tune, size: 12, color: AppColors.brand),
           SizedBox(width: 4),
-          Text('Personalizable',
-              style: TextStyle(
-                  color: AppColors.brand,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            'Personalizable',
+            style: TextStyle(
+              color: AppColors.brand,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -514,11 +560,14 @@ class _ContadorBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppColors.background, width: 1.5),
       ),
-      child: Text('$cantidad',
-          style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w800)),
+      child: Text(
+        '$cantidad',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -562,13 +611,13 @@ class _BotonAgregarState extends State<_BotonAgregar> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Brand.c400, Brand.c600],
+              colors: [Brand.c500, Brand.c500],
             ),
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.background, width: 2),
             boxShadow: [
               BoxShadow(
-                color: Brand.c500.withValues(alpha: 0.5),
+                color: Colors.transparent,
                 blurRadius: 14,
                 offset: const Offset(0, 6),
               ),
@@ -615,12 +664,12 @@ class _BarraCarrito extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Brand.c400, Brand.c600],
+                colors: [Brand.c500, Brand.c500],
               ),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: Brand.c500.withValues(alpha: 0.45),
+                  color: Colors.transparent,
                   blurRadius: 22,
                   offset: const Offset(0, 8),
                 ),
@@ -642,31 +691,42 @@ class _BarraCarrito extends StatelessWidget {
                   child: Container(
                     key: ValueKey(cantidad),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 3),
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text('$cantidad',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800)),
+                    child: Text(
+                      '$cantidad',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Text('Ver carrito',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        letterSpacing: -0.2)),
+                const Text(
+                  'Ver carrito',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 const Spacer(),
-                Text(formatoPesos(total),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        letterSpacing: -0.2)),
+                Text(
+                  formatoPesos(total),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    letterSpacing: -0.2,
+                  ),
+                ),
               ],
             ),
           ),

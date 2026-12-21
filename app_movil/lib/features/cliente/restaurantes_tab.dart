@@ -44,25 +44,34 @@ class RestaurantesTab extends ConsumerWidget {
                           // jerarquizar — el saludo queda como protagonista.
                           Row(
                             children: [
-                              const Icon(Icons.location_on_rounded,
-                                  size: 14, color: AppColors.brand),
+                              const Icon(
+                                Icons.location_on_rounded,
+                                size: 14,
+                                color: AppColors.brand,
+                              ),
                               const SizedBox(width: 4),
-                              Text('UBATÉ, CUNDINAMARCA',
-                                  style: text.bodySmall?.copyWith(
-                                      color: AppColors.textMuted,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11,
-                                      letterSpacing: 0.8)),
+                              Text(
+                                'UBATÉ, CUNDINAMARCA',
+                                style: text.bodySmall?.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                  letterSpacing: 0,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 6),
-                          Text('Hola, ${user?.nombre ?? ''} 👋',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 24,
-                                  letterSpacing: -0.4)),
+                          Text(
+                            'Hola, ${user?.nombre ?? ''} 👋',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 24,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -160,14 +169,16 @@ class _AvatarMini extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Brand.c400, Brand.c600],
+          colors: [Brand.c500, Brand.c500],
         ),
         shape: BoxShape.circle,
         border: Border.all(
-            color: Colors.white.withValues(alpha: 0.18), width: 1.5),
+          color: Colors.white.withValues(alpha: 0.18),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Brand.c500.withValues(alpha: 0.45),
+            color: Colors.transparent,
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -178,12 +189,15 @@ class _AvatarMini extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(iniciales,
-          style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-              letterSpacing: -0.2)),
+      child: Text(
+        iniciales,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+          fontSize: 15,
+          letterSpacing: -0.2,
+        ),
+      ),
     );
   }
 }
@@ -211,14 +225,13 @@ class _CategoriaChips extends ConsumerWidget {
         itemBuilder: (context, i) {
           final cat = items[i];
           final label = cat.isEmpty ? 'Todos' : cat;
-          final activo =
-              cat.isEmpty ? seleccionada.isEmpty : seleccionada == cat;
+          final activo = cat.isEmpty
+              ? seleccionada.isEmpty
+              : seleccionada == cat;
           return GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
-              ref
-                  .read(categoriaRestauranteProvider.notifier)
-                  .seleccionar(cat);
+              ref.read(categoriaRestauranteProvider.notifier).seleccionar(cat);
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
@@ -226,35 +239,22 @@ class _CategoriaChips extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: activo
-                    ? const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Brand.c400, Brand.c600],
-                      )
-                    : null,
-                color: activo ? null : AppColors.surfaceVariant,
+                // Como en la web: el filtro elegido va en blanco, no en naranja.
+                color: activo
+                    ? AppColors.textPrimary
+                    : AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: activo
-                      ? Colors.white.withValues(alpha: 0.18)
-                      : AppColors.border,
+                  color: activo ? Colors.transparent : AppColors.border,
                 ),
-                boxShadow: activo
-                    ? [
-                        BoxShadow(
-                          color: Brand.c500.withValues(alpha: 0.4),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ]
-                    : null,
               ),
               child: Text(
                 label,
                 style: TextStyle(
-                  color: activo ? Colors.white : AppColors.textSecondary,
-                  fontWeight: activo ? FontWeight.w800 : FontWeight.w600,
+                  color: activo
+                      ? AppColors.background
+                      : AppColors.textSecondary,
+                  fontWeight: activo ? FontWeight.w600 : FontWeight.w500,
                   fontSize: 13.5,
                   letterSpacing: -0.1,
                 ),
@@ -346,15 +346,18 @@ class _Mensaje extends StatelessWidget {
         children: [
           Icon(icono, size: 48, color: AppColors.textMuted),
           const SizedBox(height: 12),
-          Text(titulo,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            titulo,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          Text(detalle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary)),
+          Text(
+            detalle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );

@@ -44,10 +44,16 @@ class PerfilTab extends ConsumerWidget {
                     const _Seccion(
                       titulo: 'Preferencias',
                       opciones: [
-                        _Opcion(Icons.notifications_outlined, 'Notificaciones',
-                            conSwitch: true),
-                        _Opcion(Icons.language_outlined, 'Idioma',
-                            trailingTexto: 'Español'),
+                        _Opcion(
+                          Icons.notifications_outlined,
+                          'Notificaciones',
+                          conSwitch: true,
+                        ),
+                        _Opcion(
+                          Icons.language_outlined,
+                          'Idioma',
+                          trailingTexto: 'Español',
+                        ),
                       ],
                     ),
                     const SizedBox(height: 18),
@@ -55,8 +61,10 @@ class PerfilTab extends ConsumerWidget {
                       titulo: 'Soporte',
                       opciones: [
                         _Opcion(Icons.help_outline, 'Centro de ayuda'),
-                        _Opcion(Icons.description_outlined,
-                            'Términos y condiciones'),
+                        _Opcion(
+                          Icons.description_outlined,
+                          'Términos y condiciones',
+                        ),
                         _Opcion(Icons.info_outline, 'Acerca de'),
                       ],
                     ),
@@ -69,7 +77,9 @@ class PerfilTab extends ConsumerWidget {
                       child: Text(
                         'Domicilios Ubaté · v1.0.0 (demo)',
                         style: TextStyle(
-                            color: AppColors.textMuted, fontSize: 12),
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -102,10 +112,13 @@ class _Encabezado extends StatelessWidget {
               colors: [AppColors.brand, AppColors.brandDark],
             ),
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 3),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 3,
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.brand.withValues(alpha: 0.5),
+                color: Colors.transparent,
                 blurRadius: 28,
                 offset: const Offset(0, 10),
               ),
@@ -114,18 +127,25 @@ class _Encabezado extends StatelessWidget {
           child: Text(
             user.iniciales,
             style: const TextStyle(
-                color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800),
+              color: Colors.white,
+              fontSize: 34,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 16),
-        Text(user.nombre,
-            textAlign: TextAlign.center,
-            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          user.nombre,
+          textAlign: TextAlign.center,
+          style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 8),
         _RolPill(label: user.rol.label),
         const SizedBox(height: 8),
-        Text(user.email,
-            style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+        Text(
+          user.email,
+          style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
       ],
     );
   }
@@ -147,7 +167,10 @@ class _RolPill extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-            color: AppColors.brand, fontSize: 13, fontWeight: FontWeight.w700),
+          color: AppColors.brand,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -163,14 +186,15 @@ class _EstadisticasCard extends ConsumerWidget {
         ref.watch(misPedidosProvider).asData?.value ?? const <Pedido>[];
     final total = pedidos.length;
     final enCurso = pedidos.where((p) => p.estado.estaActivo).length;
-    final entregados =
-        pedidos.where((p) => p.estado == EstadoPedido.entregado).length;
+    final entregados = pedidos
+        .where((p) => p.estado == EstadoPedido.entregado)
+        .length;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -196,15 +220,22 @@ class _Stat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text('$valor',
-              style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.brand)),
+          Text(
+            '$valor',
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: AppColors.brand,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(etiqueta,
-              style: const TextStyle(
-                  color: AppColors.textSecondary, fontSize: 12.5)),
+          Text(
+            etiqueta,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.5,
+            ),
+          ),
         ],
       ),
     );
@@ -231,15 +262,18 @@ class _Seccion extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(titulo,
-              style: text.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary)),
+          child: Text(
+            titulo,
+            style: text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ),
         Container(
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -248,10 +282,11 @@ class _Seccion extends StatelessWidget {
                 opciones[i],
                 if (i != opciones.length - 1)
                   Divider(
-                      height: 1,
-                      thickness: 1,
-                      indent: 56,
-                      color: AppColors.border),
+                    height: 1,
+                    thickness: 1,
+                    indent: 56,
+                    color: AppColors.border,
+                  ),
               ],
             ],
           ),
@@ -269,8 +304,12 @@ class _Opcion extends StatefulWidget {
   final bool conSwitch;
   final String? trailingTexto;
 
-  const _Opcion(this.icono, this.titulo,
-      {this.conSwitch = false, this.trailingTexto});
+  const _Opcion(
+    this.icono,
+    this.titulo, {
+    this.conSwitch = false,
+    this.trailingTexto,
+  });
 
   @override
   State<_Opcion> createState() => _OpcionState();
@@ -292,8 +331,10 @@ class _OpcionState extends State<_Opcion> {
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(widget.trailingTexto!,
-              style: const TextStyle(color: AppColors.textMuted)),
+          Text(
+            widget.trailingTexto!,
+            style: const TextStyle(color: AppColors.textMuted),
+          ),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right, color: AppColors.textMuted),
         ],
@@ -303,12 +344,12 @@ class _OpcionState extends State<_Opcion> {
     }
 
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       onTap: widget.conSwitch
           ? () => setState(() => _activo = !_activo)
           : () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Disponible próximamente')),
-              ),
+              const SnackBar(content: Text('Disponible próximamente')),
+            ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
@@ -325,9 +366,13 @@ class _OpcionState extends State<_Opcion> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(widget.titulo,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 15)),
+              child: Text(
+                widget.titulo,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
+              ),
             ),
             trailing,
           ],
@@ -346,8 +391,10 @@ class _BotonCerrarSesion extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.logout, color: AppColors.error),
-      label: const Text('Cerrar sesión',
-          style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
+      label: const Text(
+        'Cerrar sesión',
+        style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
+      ),
       style: OutlinedButton.styleFrom(
         backgroundColor: AppColors.error.withValues(alpha: 0.08),
         side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),

@@ -97,7 +97,7 @@ class _EscanerQrScreenState extends ConsumerState<EscanerQrScreen> {
           ),
           style: const TextStyle(
             fontSize: 22,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             letterSpacing: 4,
             fontFamilyFallback: ['monospace'],
           ),
@@ -171,13 +171,10 @@ class _EscanerQrScreenState extends ConsumerState<EscanerQrScreen> {
               width: 240,
               height: 240,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.brand, width: 3),
                 boxShadow: [
-                  BoxShadow(
-                    color: AppColors.brand.withValues(alpha: 0.4),
-                    blurRadius: 24,
-                  ),
+                  BoxShadow(color: Colors.transparent, blurRadius: 24),
                 ],
               ),
             ),
@@ -194,22 +191,30 @@ class _EscanerQrScreenState extends ConsumerState<EscanerQrScreen> {
                 if (_ultimoError != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
                       color: AppColors.error.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.error.withValues(alpha: 0.5)),
+                        color: AppColors.error.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.error_outline_rounded,
-                            color: AppColors.error, size: 20),
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.error,
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(_ultimoError!,
-                              style: const TextStyle(color: Colors.white)),
+                          child: Text(
+                            _ultimoError!,
+                            style: const TextStyle(color: Colors.white),
+                          ),
                         ),
                       ],
                     ),
@@ -220,9 +225,10 @@ class _EscanerQrScreenState extends ConsumerState<EscanerQrScreen> {
                     child: Text(
                       'Apunta al QR que te muestra el cliente',
                       style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 BrandButton(
@@ -251,7 +257,9 @@ class _EscanerQrScreenState extends ConsumerState<EscanerQrScreen> {
 class UpperCaseFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     return TextEditingValue(
       text: newValue.text.toUpperCase(),
       selection: newValue.selection,

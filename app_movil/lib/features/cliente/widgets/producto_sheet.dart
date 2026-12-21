@@ -51,11 +51,13 @@ Future<bool> confirmarCarritoOtroRestaurante(
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancelar'),
+        ),
         TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Vaciar y agregar')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Vaciar y agregar'),
+        ),
       ],
     ),
   );
@@ -130,10 +132,15 @@ class _ProductoSheetState extends ConsumerState<_ProductoSheet> {
   Future<void> _agregar() async {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await confirmarCarritoOtroRestaurante(
-        context, ref, widget.restaurante);
+      context,
+      ref,
+      widget.restaurante,
+    );
     if (!ok || !mounted) return;
 
-    ref.read(carritoProvider.notifier).agregar(
+    ref
+        .read(carritoProvider.notifier)
+        .agregar(
           widget.producto,
           widget.restaurante,
           opciones: _opcionesElegidas,
@@ -173,7 +180,9 @@ class _ProductoSheetState extends ConsumerState<_ProductoSheet> {
                   Text(
                     p.descripcion,
                     style: const TextStyle(
-                        color: AppColors.textSecondary, height: 1.4),
+                      color: AppColors.textSecondary,
+                      height: 1.4,
+                    ),
                   ),
                 for (final g in p.gruposOpciones)
                   _GrupoSection(
@@ -265,16 +274,19 @@ class _CabeceraProducto extends StatelessWidget {
                 child: Text(
                   producto.nombre,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 20),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Text(
                 formatoPesos(producto.precio),
                 style: const TextStyle(
-                    color: AppColors.brand,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17),
+                  color: AppColors.brand,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 17,
+                ),
               ),
             ],
           ),
@@ -321,7 +333,9 @@ class _GrupoSection extends StatelessWidget {
               child: Text(
                 grupo.nombre,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
               ),
             ),
             Container(
@@ -374,8 +388,8 @@ class _OpcionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final IconData icono = esUnica
         ? (seleccionada
-            ? Icons.radio_button_checked
-            : Icons.radio_button_unchecked)
+              ? Icons.radio_button_checked
+              : Icons.radio_button_unchecked)
         : (seleccionada ? Icons.check_box : Icons.check_box_outline_blank);
 
     return InkWell(
@@ -397,9 +411,11 @@ class _OpcionTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icono,
-                size: 20,
-                color: seleccionada ? AppColors.brand : AppColors.textMuted),
+            Icon(
+              icono,
+              size: 20,
+              color: seleccionada ? AppColors.brand : AppColors.textMuted,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -414,9 +430,10 @@ class _OpcionTile extends StatelessWidget {
               Text(
                 '+${formatoPesos(opcion.precioExtra)}',
                 style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13),
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
           ],
         ),

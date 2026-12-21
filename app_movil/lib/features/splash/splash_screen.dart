@@ -32,9 +32,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void>? _preparar;
 
   // Fases de la animación, todas sobre el mismo controller con Intervals.
-  late final Animation<double> _entrada;   // scooter entra
-  late final Animation<double> _insignia;  // insignia rebota detrás
-  late final Animation<double> _textos;    // título + tagline aparecen
+  late final Animation<double> _entrada; // scooter entra
+  late final Animation<double> _insignia; // insignia rebota detrás
+  late final Animation<double> _textos; // título + tagline aparecen
 
   @override
   void initState() {
@@ -156,7 +156,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                 'Domicilios Ubaté',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 22,
                                   letterSpacing: -0.4,
                                 ),
@@ -201,12 +201,12 @@ class _Insignia extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Brand.c400, Brand.c600],
+          colors: [Brand.c500, Brand.c500],
         ),
         borderRadius: BorderRadius.circular(size * 0.3),
         boxShadow: [
           BoxShadow(
-            color: Brand.c500.withValues(alpha: 0.55),
+            color: Colors.transparent,
             blurRadius: size * 0.4,
             offset: Offset(0, size * 0.12),
           ),
@@ -217,10 +217,7 @@ class _Insignia extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.22),
-            Colors.transparent,
-          ],
+          colors: [Colors.white.withValues(alpha: 0.22), Colors.transparent],
         ),
       ),
     );
@@ -246,9 +243,9 @@ class _LineasVelocidad extends CustomPainter {
     const lineas = <({double dy, double largo, double alpha})>[
       (dy: -28, largo: 60, alpha: 0.35),
       (dy: -14, largo: 90, alpha: 0.55),
-      (dy: 0,   largo: 120, alpha: 0.80),
-      (dy: 14,  largo: 85, alpha: 0.50),
-      (dy: 28,  largo: 55, alpha: 0.30),
+      (dy: 0, largo: 120, alpha: 0.80),
+      (dy: 14, largo: 85, alpha: 0.50),
+      (dy: 28, largo: 55, alpha: 0.30),
     ];
 
     final desplazamiento = t * 70;

@@ -29,7 +29,7 @@ class ChatbotFab extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Brand.c500.withValues(alpha: 0.4),
+            color: Colors.transparent,
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -44,8 +44,10 @@ class ChatbotFab extends StatelessWidget {
           HapticFeedback.lightImpact();
           _abrirChat(context, restauranteId: restauranteId);
         },
-        child: const Icon(Icons.chat_bubble_outline_rounded,
-            color: Colors.white),
+        child: const Icon(
+          Icons.chat_bubble_outline_rounded,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -120,8 +122,9 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
     // Turnos previos (sin el saludo inicial ni los errores locales) para que
     // el bot entienda preguntas de seguimiento. El backend usa los últimos 8.
     final previos = _mensajes.skip(1).toList();
-    final recientes =
-        previos.length > 8 ? previos.sublist(previos.length - 8) : previos;
+    final recientes = previos.length > 8
+        ? previos.sublist(previos.length - 8)
+        : previos;
     final historial = [
       for (final m in recientes)
         (rol: m.esUsuario ? 'user' : 'bot', texto: m.texto),
@@ -137,15 +140,23 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
     try {
       final respuesta = await ref
           .read(chatbotServiceProvider)
-          .enviarMensaje(texto,
-              restauranteId: widget.restauranteId, historial: historial);
+          .enviarMensaje(
+            texto,
+            restauranteId: widget.restauranteId,
+            historial: historial,
+          );
       if (!mounted) return;
       setState(() => _mensajes.add(_Mensaje(respuesta, esUsuario: false)));
     } catch (_) {
       if (!mounted) return;
-      setState(() => _mensajes.add(const _Mensaje(
-          'Tuve un problema para responder. Intenta de nuevo en un momento.',
-          esUsuario: false)));
+      setState(
+        () => _mensajes.add(
+          const _Mensaje(
+            'Tuve un problema para responder. Intenta de nuevo en un momento.',
+            esUsuario: false,
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _cargando = false);
       _scrollAbajo();
@@ -168,23 +179,25 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Brand.c600, Brand.c500],
-                ),
+                gradient: LinearGradient(colors: [Brand.c600, Brand.c500]),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.smart_toy_outlined,
-                      color: Colors.white, size: 20),
+                  const Icon(
+                    Icons.smart_toy_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
                       'Asistente Mi Plataforma',
                       style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -217,14 +230,17 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
                             ActionChip(
                               label: Text(s),
                               onPressed: () => _enviar(s),
-                              backgroundColor:
-                                  Brand.c500.withValues(alpha: 0.12),
+                              backgroundColor: Brand.c500.withValues(
+                                alpha: 0.12,
+                              ),
                               side: BorderSide(
-                                  color: Brand.c500.withValues(alpha: 0.35)),
+                                color: Brand.c500.withValues(alpha: 0.35),
+                              ),
                               labelStyle: const TextStyle(
-                                  color: Brand.c400,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600),
+                                color: Brand.c400,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                         ],
                       ),
@@ -249,22 +265,25 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
                       maxLength: 500,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _enviar(),
-                      buildCounter: (context,
-                              {required currentLength,
-                              required isFocused,
-                              maxLength}) =>
-                          null,
+                      buildCounter:
+                          (
+                            context, {
+                            required currentLength,
+                            required isFocused,
+                            maxLength,
+                          }) => null,
                       style: const TextStyle(color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: 'Escribe tu pregunta...',
-                        hintStyle:
-                            const TextStyle(color: AppColors.textMuted),
+                        hintStyle: const TextStyle(color: AppColors.textMuted),
                         filled: true,
                         fillColor: AppColors.inputFill,
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                       ),
@@ -284,13 +303,16 @@ class _ChatbotSheetState extends ConsumerState<_ChatbotSheet> {
                                 ? const [Brand.c500, Brand.c600]
                                 : [
                                     AppColors.surfaceVariant,
-                                    AppColors.surfaceVariant
+                                    AppColors.surfaceVariant,
                                   ],
                           ),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.send_rounded,
-                              color: Colors.white, size: 20),
+                          icon: const Icon(
+                            Icons.send_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           onPressed: habilitado ? _enviar : null,
                         ),
                       );
@@ -319,13 +341,14 @@ class _Burbuja extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.75),
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         decoration: BoxDecoration(
           gradient: esUsuario
               ? const LinearGradient(colors: [Brand.c500, Brand.c600])
               : null,
           color: esUsuario ? null : AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: esUsuario ? null : Border.all(color: AppColors.border),
         ),
         child: Text(
@@ -353,11 +376,13 @@ class _BurbujaEscribiendo extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border),
         ),
-        child: const Text('Escribiendo…',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+        child: const Text(
+          'Escribiendo…',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        ),
       ),
     );
   }

@@ -43,7 +43,7 @@ class SelectorRol extends StatelessWidget {
             boxShadow: activo
                 ? [
                     BoxShadow(
-                      color: AppColors.brand.withValues(alpha: 0.4),
+                      color: Colors.transparent,
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -53,9 +53,11 @@ class SelectorRol extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icono,
-                  size: 18,
-                  color: activo ? Colors.white : AppColors.textSecondary),
+              Icon(
+                icono,
+                size: 18,
+                color: activo ? Colors.white : AppColors.textSecondary,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(

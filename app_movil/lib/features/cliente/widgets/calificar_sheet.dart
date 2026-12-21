@@ -44,7 +44,9 @@ class _CalificarSheetState extends ConsumerState<_CalificarSheet> {
   Future<void> _enviar() async {
     setState(() => _enviando = true);
     try {
-      await ref.read(pedidoServiceProvider).calificarPedido(
+      await ref
+          .read(pedidoServiceProvider)
+          .calificarPedido(
             pedidoId: widget.pedidoId,
             estrellas: _estrellas,
             comentario: _comentarioCtrl.text.trim(),
@@ -55,9 +57,9 @@ class _CalificarSheetState extends ConsumerState<_CalificarSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _enviando = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo calificar: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('No se pudo calificar: $e')));
       }
     }
   }
@@ -85,8 +87,10 @@ class _CalificarSheetState extends ConsumerState<_CalificarSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          Text('¿Cómo estuvo tu pedido?',
-              style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            '¿Cómo estuvo tu pedido?',
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 16),
 
           // Selector de estrellas

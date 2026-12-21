@@ -23,7 +23,8 @@ Future<void> mostrarResumenRestaurante(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _ResumenSheet(restaurante: restaurante, onVerMenu: onVerMenu),
+    builder: (_) =>
+        _ResumenSheet(restaurante: restaurante, onVerMenu: onVerMenu),
   );
 }
 
@@ -53,8 +54,9 @@ class _ResumenSheet extends StatelessWidget {
             children: [
               // Manija + foto con scrim
               ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 child: Stack(
                   children: [
                     SizedBox(
@@ -114,7 +116,7 @@ class _ResumenSheet extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: text.titleLarge?.copyWith(
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -137,10 +139,13 @@ class _ResumenSheet extends StatelessWidget {
                           colorIcono: AppColors.star,
                         ),
                         _MetaChip(
-                            icon: Icons.category_outlined, texto: r.categoria),
+                          icon: Icons.category_outlined,
+                          texto: r.categoria,
+                        ),
                         _MetaChip(
-                            icon: Icons.schedule,
-                            texto: '${r.tiempoEntregaMin} min'),
+                          icon: Icons.schedule,
+                          texto: '${r.tiempoEntregaMin} min',
+                        ),
                         _MetaChip(
                           icon: Icons.delivery_dining,
                           texto: r.costoDomicilio == 0
@@ -150,21 +155,29 @@ class _ResumenSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(r.descripcion,
-                        style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(
+                      r.descripcion,
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
                     const SizedBox(height: 14),
                     // Dirección
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.location_on_outlined,
-                            size: 18, color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(r.direccion,
-                              style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 13.5)),
+                          child: Text(
+                            r.direccion,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 13.5,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -218,11 +231,14 @@ class _EstadoPill extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
-          Text(abierto ? 'Abierto' : 'Cerrado',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700)),
+          Text(
+            abierto ? 'Abierto' : 'Cerrado',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -231,24 +247,19 @@ class _EstadoPill extends StatelessWidget {
 
 /// Marcador del restaurante (punto de salida de los domicilios).
 Marker _marcadorSalida(LatLng punto) => Marker(
-      point: punto,
-      width: 44,
-      height: 44,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.brand,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2.5),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.brand.withValues(alpha: 0.5),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: const Icon(Icons.storefront, color: Colors.white, size: 24),
-      ),
-    );
+  point: punto,
+  width: 44,
+  height: 44,
+  child: Container(
+    decoration: BoxDecoration(
+      color: AppColors.brand,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 2.5),
+      boxShadow: [BoxShadow(color: Colors.transparent, blurRadius: 10)],
+    ),
+    child: const Icon(Icons.storefront, color: Colors.white, size: 24),
+  ),
+);
 
 /// Mini-mapa (OpenStreetMap) centrado en el restaurante: marca el **punto
 /// exacto de salida de los domicilios**. No es interactivo (para no pelear con
@@ -269,7 +280,7 @@ class _MiniMapa extends StatelessWidget {
         ),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: SizedBox(
           height: 150,
           child: Stack(
@@ -281,8 +292,9 @@ class _MiniMapa extends StatelessWidget {
                     options: MapOptions(
                       initialCenter: punto,
                       initialZoom: 15.5,
-                      interactionOptions:
-                          const InteractionOptions(flags: InteractiveFlag.none),
+                      interactionOptions: const InteractionOptions(
+                        flags: InteractiveFlag.none,
+                      ),
                     ),
                     children: [
                       ...MapaTiles.capas(EstiloMapa.calles),
@@ -336,11 +348,14 @@ class _CintaMapa extends StatelessWidget {
         children: [
           Icon(icono, color: Colors.white, size: 14),
           const SizedBox(width: 5),
-          Text(texto,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            texto,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -388,7 +403,8 @@ class _MapaUbicacionScreenState extends State<_MapaUbicacionScreen> {
               minZoom: _min,
               maxZoom: _max,
               interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.pinchZoom |
+                flags:
+                    InteractiveFlag.pinchZoom |
                     InteractiveFlag.drag |
                     InteractiveFlag.doubleTapZoom |
                     InteractiveFlag.flingAnimation,
@@ -406,12 +422,16 @@ class _MapaUbicacionScreenState extends State<_MapaUbicacionScreen> {
             child: Column(
               children: [
                 _BotonZoom(
-                    icono: Icons.add, onTap: () => _zoom(1), heroTag: 'zin'),
+                  icono: Icons.add,
+                  onTap: () => _zoom(1),
+                  heroTag: 'zin',
+                ),
                 const SizedBox(height: 10),
                 _BotonZoom(
-                    icono: Icons.remove,
-                    onTap: () => _zoom(-1),
-                    heroTag: 'zout'),
+                  icono: Icons.remove,
+                  onTap: () => _zoom(-1),
+                  heroTag: 'zout',
+                ),
               ],
             ),
           ),
@@ -424,7 +444,7 @@ class _MapaUbicacionScreenState extends State<_MapaUbicacionScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
                 boxShadow: [
                   BoxShadow(
@@ -442,21 +462,32 @@ class _MapaUbicacionScreenState extends State<_MapaUbicacionScreen> {
                       color: AppColors.brand.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.delivery_dining,
-                        color: AppColors.brand, size: 22),
+                    child: const Icon(
+                      Icons.delivery_dining,
+                      color: AppColors.brand,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Desde aquí salen los domicilios',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        const Text(
+                          'Desde aquí salen los domicilios',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(r.direccion,
-                            style: const TextStyle(
-                                color: AppColors.textSecondary, fontSize: 13)),
+                        Text(
+                          r.direccion,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -475,8 +506,11 @@ class _BotonZoom extends StatelessWidget {
   final IconData icono;
   final VoidCallback onTap;
   final String heroTag;
-  const _BotonZoom(
-      {required this.icono, required this.onTap, required this.heroTag});
+  const _BotonZoom({
+    required this.icono,
+    required this.onTap,
+    required this.heroTag,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -509,11 +543,14 @@ class _MetaChip extends StatelessWidget {
         children: [
           Icon(icon, size: 15, color: colorIcono ?? AppColors.textSecondary),
           const SizedBox(width: 6),
-          Text(texto,
-              style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            texto,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

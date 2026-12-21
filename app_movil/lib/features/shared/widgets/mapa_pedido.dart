@@ -137,63 +137,73 @@ class _MapaPedidoState extends State<MapaPedido>
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: SizedBox(
         height: widget.height,
         child: Stack(
           children: [
             FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(
-            initialCenter: centro,
-            initialZoom: 14.5,
-            onMapReady: () {
-              _mapaListo = true;
-              _encuadrar(_ultimaRuta);
-            },
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
-            ),
-          ),
-          children: [
-            ...MapaTiles.capas(_estilo),
-            PolylineLayer(
-              polylines: [
-                Polyline(
-                  points: puntosRuta,
-                  strokeWidth: 4,
-                  color: AppColors.brand,
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: centro,
+                initialZoom: 14.5,
+                onMapReady: () {
+                  _mapaListo = true;
+                  _encuadrar(_ultimaRuta);
+                },
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                ),
+              ),
+              children: [
+                ...MapaTiles.capas(_estilo),
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: puntosRuta,
+                      strokeWidth: 4,
+                      color: AppColors.brand,
+                    ),
+                  ],
+                ),
+                // El marcador móvil se repinta con la animación, no toda la capa.
+                AnimatedBuilder(
+                  animation: _ctrl,
+                  builder: (context, _) {
+                    return MarkerLayer(
+                      markers: [
+                        _marcador(
+                          widget.restaurante,
+                          Icons.storefront,
+                          AppColors.info,
+                        ),
+                        _marcador(
+                          widget.entrega,
+                          Icons.location_on,
+                          AppColors.brand,
+                        ),
+                        if (widget.domiciliario != null)
+                          _marcador(
+                            _posActual(),
+                            widget.iconoDomiciliario,
+                            AppColors.success,
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
-            ),
-            // El marcador móvil se repinta con la animación, no toda la capa.
-            AnimatedBuilder(
-              animation: _ctrl,
-              builder: (context, _) {
-                return MarkerLayer(
-                  markers: [
-                    _marcador(
-                        widget.restaurante, Icons.storefront, AppColors.info),
-                    _marcador(
-                        widget.entrega, Icons.location_on, AppColors.brand),
-                    if (widget.domiciliario != null)
-                      _marcador(_posActual(), widget.iconoDomiciliario,
-                          AppColors.success),
-                  ],
-                );
-              },
-            ),
-          ],
             ),
             Positioned(
               top: 8,
               right: 8,
               child: BotonEstiloMapa(
                 estilo: _estilo,
-                onToggle: () => setState(() => _estilo =
-                    _estilo == EstiloMapa.calles
-                        ? EstiloMapa.satelite
-                        : EstiloMapa.calles),
+                onToggle: () => setState(
+                  () => _estilo = _estilo == EstiloMapa.calles
+                      ? EstiloMapa.satelite
+                      : EstiloMapa.calles,
+                ),
               ),
             ),
           ],

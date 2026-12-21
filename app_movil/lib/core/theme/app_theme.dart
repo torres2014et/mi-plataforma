@@ -3,12 +3,13 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Tema oscuro de la app, igualado a la web (premium estilo apps de delivery):
-/// fondo casi negro, superficies zinc, acentos naranja, esquinas 12–16,
-/// bordes translúcidos y glow naranja sutil en los elementos de marca.
+/// Tema oscuro de la app, igualado al diseño "Noche" de la web (estilo
+/// Linear/Vercel): fondo casi negro, superficies zinc frías, esquinas
+/// sobrias (10–12), bordes translúcidos, botones planos sin glow y el
+/// naranja solo para la acción principal.
 ///
-/// Fuente: Plus Jakarta Sans (vía google_fonts, se descarga en el primer
-/// arranque y queda cacheada). Color de marca: [AppColors.brand].
+/// Fuente: Geist (vía google_fonts, se descarga en el primer arranque y
+/// queda cacheada), la misma de la web. Color de marca: [AppColors.brand].
 class AppTheme {
   AppTheme._();
 
@@ -29,10 +30,23 @@ class AppTheme {
       outline: AppColors.border,
     );
 
-    // Aplica Plus Jakarta Sans a toda la jerarquía tipográfica.
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+    // Aplica Geist a toda la jerarquía tipográfica, con tracking negativo en
+    // los títulos (como la web: h1–h3 con letter-spacing apretado).
+    final geist = GoogleFonts.geistTextTheme(base.textTheme).apply(
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
+    );
+    TextStyle? apretado(TextStyle? t, double ls) =>
+        t?.copyWith(letterSpacing: ls, fontWeight: FontWeight.w600);
+    final textTheme = geist.copyWith(
+      displayLarge: apretado(geist.displayLarge, -1.2),
+      displayMedium: apretado(geist.displayMedium, -1.0),
+      displaySmall: apretado(geist.displaySmall, -0.8),
+      headlineLarge: apretado(geist.headlineLarge, -0.7),
+      headlineMedium: apretado(geist.headlineMedium, -0.6),
+      headlineSmall: apretado(geist.headlineSmall, -0.5),
+      titleLarge: apretado(geist.titleLarge, -0.4),
+      titleMedium: geist.titleMedium?.copyWith(letterSpacing: -0.2),
     );
 
     return base.copyWith(
@@ -48,40 +62,41 @@ class AppTheme {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: GoogleFonts.geist(
           color: AppColors.textPrimary,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.4,
         ),
       ),
 
-      // ---- Tarjetas (zinc-900, radio 16, borde translúcido) ----
+      // ---- Tarjetas (zinc-900, radio 12, borde translúcido) ----
       cardTheme: CardThemeData(
         color: AppColors.card,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: AppColors.border),
         ),
       ),
 
-      // ---- Botón principal (naranja, radio 12, glow naranja) ----
+      // ---- Botón principal (naranja plano, radio 10, sin glow) ----
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.brand,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.surfaceVariant,
           disabledForegroundColor: AppColors.textMuted,
-          minimumSize: const Size.fromHeight(54),
-          elevation: 8,
-          shadowColor: AppColors.brand.withValues(alpha: 0.45),
+          minimumSize: const Size.fromHeight(52),
+          elevation: 0,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+          textStyle: GoogleFonts.geist(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -90,9 +105,9 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.brand,
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: GoogleFonts.geist(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -103,13 +118,13 @@ class AppTheme {
           foregroundColor: AppColors.textPrimary,
           backgroundColor: AppColors.surfaceVariant,
           side: BorderSide(color: AppColors.border),
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+          textStyle: GoogleFonts.geist(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
@@ -123,19 +138,19 @@ class AppTheme {
         prefixIconColor: AppColors.textSecondary,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.brandLight, width: 2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.brandLight, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColors.error),
         ),
       ),
@@ -148,7 +163,8 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceVariant,
-        selectedColor: AppColors.brand,
+        // Como en la web: el chip elegido va en blanco, no en naranja.
+        selectedColor: AppColors.textPrimary,
         labelStyle: const TextStyle(color: AppColors.textPrimary),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
@@ -167,10 +183,12 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.surfaceVariant,
+        elevation: 0,
         contentTextStyle: const TextStyle(color: AppColors.textPrimary),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: AppColors.border),
         ),
       ),
     );

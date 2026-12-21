@@ -48,7 +48,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _error = null;
     });
     try {
-      await ref.read(authProvider.notifier).registrar(
+      await ref
+          .read(authProvider.notifier)
+          .registrar(
             nombre: _nombreCtrl.text,
             email: _emailCtrl.text,
             telefono: _telefonoCtrl.text,
@@ -89,20 +91,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       children: [
                         const Center(child: LogoMarca(size: 60)),
                         const SizedBox(height: 16),
-                        Text('Únete a Domicilios Ubaté',
-                            textAlign: TextAlign.center,
-                            style: text.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        Text(
+                          'Únete a Domicilios Ubaté',
+                          textAlign: TextAlign.center,
+                          style: text.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text('Crea tu cuenta en segundos',
-                            textAlign: TextAlign.center,
-                            style: text.bodyMedium
-                                ?.copyWith(color: AppColors.textSecondary)),
+                        Text(
+                          'Crea tu cuenta en segundos',
+                          textAlign: TextAlign.center,
+                          style: text.bodyMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         const SizedBox(height: 24),
 
-                        Text('Quiero registrarme como',
-                            style: text.labelLarge
-                                ?.copyWith(color: AppColors.textSecondary)),
+                        Text(
+                          'Quiero registrarme como',
+                          style: text.labelLarge?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         SelectorRol(
                           rol: _rol,
@@ -177,8 +188,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                         if (_error != null) ...[
                           const SizedBox(height: 14),
-                          Text(_error!,
-                              style: const TextStyle(color: AppColors.error)),
+                          Text(
+                            _error!,
+                            style: const TextStyle(color: AppColors.error),
+                          ),
                         ],
 
                         const SizedBox(height: 24),
@@ -191,8 +204,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         Text(
                           'Modo prueba: la cuenta no se guarda todavía.',
                           textAlign: TextAlign.center,
-                          style: text.bodySmall
-                              ?.copyWith(color: AppColors.textMuted),
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ],
                     ),

@@ -26,7 +26,7 @@ class LogoMarca extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.3),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brand.withValues(alpha: 0.5),
+            color: Colors.transparent,
             blurRadius: size * 0.32,
             offset: Offset(0, size * 0.11),
           ),
@@ -38,14 +38,14 @@ class LogoMarca extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.18),
-            Colors.transparent,
-          ],
+          colors: [Colors.white.withValues(alpha: 0.18), Colors.transparent],
         ),
       ),
-      child: Icon(Icons.delivery_dining,
-          color: Colors.white, size: size * 0.66),
+      child: Icon(
+        Icons.delivery_dining,
+        color: Colors.white,
+        size: size * 0.66,
+      ),
     );
   }
 }

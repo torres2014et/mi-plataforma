@@ -98,16 +98,20 @@ class _Paso extends StatelessWidget {
                 Text(
                   estado.label,
                   style: TextStyle(
-                    fontWeight: esActual ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: esActual ? FontWeight.w600 : FontWeight.w600,
                     color: completado
                         ? AppColors.textPrimary
                         : AppColors.textMuted,
                   ),
                 ),
                 if (esActual && estado != EstadoPedido.entregado)
-                  const Text('En curso…',
-                      style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                  const Text(
+                    'En curso…',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),

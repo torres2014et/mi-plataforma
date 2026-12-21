@@ -89,8 +89,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ScaffoldMessenger.of(ctx).showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                    'No encontré el servidor en esta red. '
-                                    'Revisa que el backend esté corriendo.'),
+                                  'No encontré el servidor en esta red. '
+                                  'Revisa que el backend esté corriendo.',
+                                ),
                               ),
                             );
                           }
@@ -102,9 +103,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.wifi_find_outlined, size: 18),
-                  label: Text(buscando
-                      ? 'Buscando en la red…'
-                      : 'Buscar en la red'),
+                  label: Text(
+                    buscando ? 'Buscando en la red…' : 'Buscar en la red',
+                  ),
                 ),
               ),
             ],
@@ -127,9 +128,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final url = await api.cambiarUrl(ctrl.text);
       if (mounted) {
         setState(() {}); // refresca la URL mostrada abajo
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Servidor: $url')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Servidor: $url')));
       }
     }
     ctrl.dispose();
@@ -146,13 +147,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final hayServidor = await ref.read(apiClientProvider).asegurarConexion();
       if (!hayServidor) {
         if (mounted) {
-          setState(() => _error =
-              'No encuentro el servidor en esta red. Revisa que el backend '
-              'esté corriendo, o ponlo a mano en "Servidor".');
+          setState(
+            () => _error =
+                'No encuentro el servidor en esta red. Revisa que el backend '
+                'esté corriendo, o ponlo a mano en "Servidor".',
+          );
         }
         return;
       }
-      await ref.read(authProvider.notifier).login(
+      await ref
+          .read(authProvider.notifier)
+          .login(
             email: _emailCtrl.text.trim(),
             password: _passCtrl.text,
             rolDeseado: _rol,
@@ -168,8 +173,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   /// Correo de prueba sugerido para cada rol.
-  static String _emailDePrueba(UserRole rol) =>
-      rol == UserRole.domiciliario ? 'domiciliario@test.com' : 'cliente@test.com';
+  static String _emailDePrueba(UserRole rol) => rol == UserRole.domiciliario
+      ? 'domiciliario@test.com'
+      : 'cliente@test.com';
 
   /// Al cambiar el selector de rol, si el correo está vacío o aún es el de
   /// prueba del otro rol, lo cambia al del rol elegido (comodidad al probar).
@@ -202,26 +208,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       // Logo / marca
                       const Center(child: LogoMarca()),
                       const SizedBox(height: 20),
-                      Text('Domicilios Ubaté',
-                          textAlign: TextAlign.center,
-                          style: text.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        'Domicilios Ubaté',
+                        textAlign: TextAlign.center,
+                        style: text.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('Pide tu comida favorita en Ubaté',
-                          textAlign: TextAlign.center,
-                          style: text.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary)),
+                      Text(
+                        'Pide tu comida favorita en Ubaté',
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                       const SizedBox(height: 28),
 
                       // Selector de rol (cliente / domiciliario)
-                      Text('Entrar como',
-                          style: text.labelLarge
-                              ?.copyWith(color: AppColors.textSecondary)),
-                      const SizedBox(height: 8),
-                      SelectorRol(
-                        rol: _rol,
-                        onChanged: _onRolChanged,
+                      Text(
+                        'Entrar como',
+                        style: text.labelLarge?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
+                      const SizedBox(height: 8),
+                      SelectorRol(rol: _rol, onChanged: _onRolChanged),
                       const SizedBox(height: 20),
 
                       TextField(
@@ -244,8 +256,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                       if (_error != null) ...[
                         const SizedBox(height: 14),
-                        Text(_error!,
-                            style: const TextStyle(color: AppColors.error)),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
                       ],
 
                       const SizedBox(height: 24),
@@ -261,9 +275,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text('¿No tienes cuenta?',
-                              style: text.bodyMedium
-                                  ?.copyWith(color: AppColors.textSecondary)),
+                          Text(
+                            '¿No tienes cuenta?',
+                            style: text.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                           TextButton(
                             onPressed: _cargando
                                 ? null
@@ -279,8 +296,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           icon: const Icon(Icons.dns_outlined, size: 16),
                           label: Text(
                             'Servidor: ${ref.watch(apiClientProvider).urlActual}',
-                            style: text.bodySmall
-                                ?.copyWith(color: AppColors.textMuted),
+                            style: text.bodySmall?.copyWith(
+                              color: AppColors.textMuted,
+                            ),
                           ),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.textMuted,

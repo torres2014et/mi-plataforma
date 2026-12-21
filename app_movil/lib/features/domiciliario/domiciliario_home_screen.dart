@@ -24,6 +24,7 @@ import '../shared/widgets/mapa_pedido.dart';
 import '../shared/widgets/perfil_card.dart';
 import '../shared/widgets/shimmer_carga.dart';
 import 'escaner_qr_screen.dart';
+import '../shared/widgets/escena_domicilio.dart';
 
 /// Home del domiciliario: toggle de disponibilidad, el pedido activo (con mapa
 /// de ruta y botón para avanzar su estado) y el historial de entregas.
@@ -42,12 +43,14 @@ class DomiciliarioHomeScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(user?.nombre ?? 'Domiciliario',
-                style: const TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.w700)),
-            const Text('Repartidor',
-                style:
-                    TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              user?.nombre ?? 'Domiciliario',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+            const Text(
+              'Repartidor',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
           ],
         ),
         actions: [
@@ -61,104 +64,119 @@ class DomiciliarioHomeScreen extends ConsumerWidget {
       floatingActionButton: const ChatbotFab(),
       body: FondoAurora(
         child: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(pedidosActivosProvider);
-          ref.invalidate(pedidosDisponiblesProvider);
-          ref.invalidate(historialDomiciliarioProvider);
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            if (user != null) ...[
-              PerfilCard(user: user),
-              const SizedBox(height: 20),
-            ],
-            Text('Tu resumen',
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            const _Estadisticas(),
-            const SizedBox(height: 24),
-            const _DisponibilidadToggle(),
-            const SizedBox(height: 16),
-            const _SelectorMedio(),
-            const SizedBox(height: 24),
-
-            // ---- Mis pedidos activos ----
-            Text('Mis pedidos activos',
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            asyncActivos.when(
-              loading: () => const _CargandoSeccion(),
-              error: (e, _) => Text('Error: $e',
-                  style: const TextStyle(color: AppColors.error)),
-              data: (pedidos) {
-                if (pedidos.isEmpty) return const _SinPedido();
-                return Column(
-                  children: [
-                    for (final (i, p) in pedidos.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: AparicionAnimada(
-                          delay: AparicionAnimada.escalonado(i),
-                          child: _PedidoActivoCard(pedido: p),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-
-            const SizedBox(height: 28),
-            // ---- Pedidos disponibles ----
-            Row(
-              children: [
-                Text('Pedidos disponibles',
-                    style: text.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(width: 8),
-                asyncDisponibles.maybeWhen(
-                  data: (p) => p.isEmpty
-                      ? const SizedBox.shrink()
-                      : _Contador(p.length),
-                  orElse: () => const SizedBox.shrink(),
-                ),
+          onRefresh: () async {
+            ref.invalidate(pedidosActivosProvider);
+            ref.invalidate(pedidosDisponiblesProvider);
+            ref.invalidate(historialDomiciliarioProvider);
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              if (user != null) ...[
+                PerfilCard(user: user),
+                const SizedBox(height: 20),
               ],
-            ),
-            const SizedBox(height: 12),
-            asyncDisponibles.when(
-              loading: () => const _CargandoSeccion(),
-              error: (e, _) => Text('Error: $e',
-                  style: const TextStyle(color: AppColors.error)),
-              data: (pedidos) {
-                if (pedidos.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No hay pedidos disponibles ahora mismo.',
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  );
-                }
-                return Column(
-                  children: [
-                    for (final (i, p) in pedidos.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: AparicionAnimada(
-                          delay: AparicionAnimada.escalonado(i),
-                          child: _PedidoDisponibleCard(pedido: p),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
+              Text(
+                'Tu resumen',
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              const _Estadisticas(),
+              const SizedBox(height: 24),
+              const _DisponibilidadToggle(),
+              const SizedBox(height: 16),
+              const _SelectorMedio(),
+              const SizedBox(height: 24),
 
-            const SizedBox(height: 28),
-            Text('Historial de entregas',
-                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            const _HistorialDomiciliario(),
-          ],
-        ),
+              // ---- Mis pedidos activos ----
+              Text(
+                'Mis pedidos activos',
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              asyncActivos.when(
+                loading: () => const _CargandoSeccion(),
+                error: (e, _) => Text(
+                  'Error: $e',
+                  style: const TextStyle(color: AppColors.error),
+                ),
+                data: (pedidos) {
+                  if (pedidos.isEmpty) return const _SinPedido();
+                  return Column(
+                    children: [
+                      for (final (i, p) in pedidos.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: AparicionAnimada(
+                            delay: AparicionAnimada.escalonado(i),
+                            child: _PedidoActivoCard(pedido: p),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+
+              const SizedBox(height: 28),
+              // ---- Pedidos disponibles ----
+              Row(
+                children: [
+                  Text(
+                    'Pedidos disponibles',
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  asyncDisponibles.maybeWhen(
+                    data: (p) => p.isEmpty
+                        ? const SizedBox.shrink()
+                        : _Contador(p.length),
+                    orElse: () => const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              asyncDisponibles.when(
+                loading: () => const _CargandoSeccion(),
+                error: (e, _) => Text(
+                  'Error: $e',
+                  style: const TextStyle(color: AppColors.error),
+                ),
+                data: (pedidos) {
+                  if (pedidos.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        'No hay pedidos disponibles ahora mismo.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (final (i, p) in pedidos.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: AparicionAnimada(
+                            delay: AparicionAnimada.escalonado(i),
+                            child: _PedidoDisponibleCard(pedido: p),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+
+              const SizedBox(height: 28),
+              Text(
+                'Historial de entregas',
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              const _HistorialDomiciliario(),
+            ],
+          ),
         ),
       ),
     );
@@ -216,14 +234,20 @@ class _Estadisticas extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.insights, size: 16, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.insights,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Promedio ${formatoPesos(e.promedioPorEntrega)} por entrega · '
                     '${formatoPesos(e.valorEntregado)} en pedidos repartidos',
                     style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12.5),
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ),
               ],
@@ -255,7 +279,7 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -264,14 +288,19 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(valor,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 18)),
+            child: Text(
+              valor,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+            ),
           ),
           const SizedBox(height: 2),
-          Text(label,
-              style: const TextStyle(
-                  color: AppColors.textSecondary, fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
@@ -292,18 +321,21 @@ class _SelectorMedio extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tu medio de transporte',
-              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            'Tu medio de transporte',
+            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          Text('Define la velocidad e ícono de tus entregas.',
-              style:
-                  text.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'Define la velocidad e ícono de tus entregas.',
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -332,8 +364,11 @@ class _ChipMedio extends StatelessWidget {
   final MedioTransporte medio;
   final bool activo;
   final VoidCallback onTap;
-  const _ChipMedio(
-      {required this.medio, required this.activo, required this.onTap});
+  const _ChipMedio({
+    required this.medio,
+    required this.activo,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -346,20 +381,26 @@ class _ChipMedio extends StatelessWidget {
           color: activo ? AppColors.brand : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: activo ? AppColors.brand : AppColors.border),
+            color: activo ? AppColors.brand : AppColors.border,
+          ),
         ),
         child: Column(
           children: [
-            Icon(medio.icono,
-                size: 22,
-                color: activo ? Colors.white : AppColors.textSecondary),
+            Icon(
+              medio.icono,
+              size: 22,
+              color: activo ? Colors.white : AppColors.textSecondary,
+            ),
             const SizedBox(height: 4),
-            Text(medio.label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: activo ? Colors.white : AppColors.textSecondary)),
+            Text(
+              medio.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: activo ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
           ],
         ),
       ),
@@ -389,34 +430,52 @@ class _DisponibilidadToggleState extends State<_DisponibilidadToggle> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: Column(
         children: [
-          Icon(
-            _disponible ? Icons.bolt : Icons.bedtime_outlined,
-            color: _disponible ? AppColors.success : AppColors.textMuted,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_disponible ? 'Disponible' : 'No disponible',
-                    style: text.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text(
-                  _disponible
-                      ? 'Estás recibiendo pedidos'
-                      : 'No recibirás nuevos pedidos',
-                  style: text.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: AnimatedOpacity(
+              opacity: _disponible ? 1 : 0.55,
+              duration: const Duration(milliseconds: 250),
+              child: EscenaDomicilio(
+                modo: _disponible ? ModoEscena.enCamino : ModoEscena.quieto,
+              ),
             ),
           ),
-          Switch(
-            value: _disponible,
-            activeThumbColor: AppColors.brand,
-            onChanged: (v) => setState(() => _disponible = v),
+          Row(
+            children: [
+              Icon(
+                _disponible ? Icons.bolt : Icons.bedtime_outlined,
+                color: _disponible ? AppColors.success : AppColors.textMuted,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _disponible ? 'Disponible' : 'No disponible',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      _disponible
+                          ? 'Estás recibiendo pedidos'
+                          : 'No recibirás nuevos pedidos',
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch(
+                value: _disponible,
+                activeThumbColor: AppColors.brand,
+                onChanged: (v) => setState(() => _disponible = v),
+              ),
+            ],
           ),
         ],
       ),
@@ -433,14 +492,16 @@ class _SinPedido extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: const Column(
         children: [
-          Icon(Icons.inbox_outlined, size: 48, color: AppColors.textMuted),
+          EscenaDomicilio(),
           SizedBox(height: 12),
-          Text('Sin pedidos por ahora',
-              style: TextStyle(color: AppColors.textSecondary)),
+          Text(
+            'Sin pedidos por ahora',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -461,7 +522,7 @@ class _CargandoSeccion extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -501,9 +562,14 @@ class _Contador extends StatelessWidget {
         color: AppColors.brand,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text('$n',
-          style: const TextStyle(
-              color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+      child: Text(
+        '$n',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -518,8 +584,7 @@ class _PedidoDisponibleCard extends ConsumerStatefulWidget {
       _PedidoDisponibleCardState();
 }
 
-class _PedidoDisponibleCardState
-    extends ConsumerState<_PedidoDisponibleCard> {
+class _PedidoDisponibleCardState extends ConsumerState<_PedidoDisponibleCard> {
   bool _aceptando = false;
 
   Future<void> _aceptar() async {
@@ -535,14 +600,16 @@ class _PedidoDisponibleCardState
       ref.invalidate(pedidosDisponiblesProvider);
       ref.invalidate(pedidosActivosProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(_snackSuccess(
-            '¡Pedido aceptado! Saldrás en cuanto esté listo.'));
+        ScaffoldMessenger.of(context).showSnackBar(
+          _snackSuccess('¡Pedido aceptado! Saldrás en cuanto esté listo.'),
+        );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _aceptando = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(_snackError('No se pudo aceptar: $e'));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_snackError('No se pudo aceptar: $e'));
       }
     }
   }
@@ -576,7 +643,7 @@ class _PedidoDisponibleCardState
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -586,27 +653,37 @@ class _PedidoDisponibleCardState
             children: [
               EstadoChip(estado: pedido.estado),
               const Spacer(),
-              Text(formatoPesos(pedido.total),
-                  style:
-                      text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                formatoPesos(pedido.total),
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(pedido.restauranteNombre,
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            pedido.restauranteNombre,
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          Text('${pedido.cantidadItems} artículo(s) · Pedido #${pedido.id}',
-              style: text.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            '${pedido.cantidadItems} artículo(s) · Pedido #${pedido.id}',
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.location_on_outlined,
-                  size: 18, color: AppColors.textSecondary),
+              const Icon(
+                Icons.location_on_outlined,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Entregar en: ${pedido.direccionEntrega}',
-                    style: text.bodyMedium),
+                child: Text(
+                  'Entregar en: ${pedido.direccionEntrega}',
+                  style: text.bodyMedium,
+                ),
               ),
             ],
           ),
@@ -624,7 +701,8 @@ class _PedidoDisponibleCardState
                     foregroundColor: AppColors.textSecondary,
                     side: BorderSide(color: AppColors.border, width: 1),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: const Text(
                     'Rechazar',
@@ -661,28 +739,29 @@ class _PedidoActivoCard extends ConsumerWidget {
 
   /// Qué está pasando con el pedido, según su estado.
   ({String texto, IconData icono, Color color}) _estadoInfo(
-      EstadoPedido estado) {
+    EstadoPedido estado,
+  ) {
     return switch (estado) {
       EstadoPedido.enCamino => (
-          texto: 'En camino al cliente.',
-          icono: Icons.delivery_dining,
-          color: AppColors.success,
-        ),
+        texto: 'En camino al cliente.',
+        icono: Icons.delivery_dining,
+        color: AppColors.success,
+      ),
       EstadoPedido.entregado => (
-          texto: 'Entregado.',
-          icono: Icons.done_all,
-          color: AppColors.success,
-        ),
+        texto: 'Entregado.',
+        icono: Icons.done_all,
+        color: AppColors.success,
+      ),
       EstadoPedido.enPreparacion => (
-          texto: 'En preparación en el restaurante.',
-          icono: Icons.restaurant,
-          color: AppColors.warning,
-        ),
+        texto: 'En preparación en el restaurante.',
+        icono: Icons.restaurant,
+        color: AppColors.warning,
+      ),
       _ => (
-          texto: 'En cocina — saldrás en cuanto el restaurante lo prepare.',
-          icono: Icons.restaurant,
-          color: AppColors.warning,
-        ),
+        texto: 'En cocina — saldrás en cuanto el restaurante lo prepare.',
+        icono: Icons.restaurant,
+        color: AppColors.warning,
+      ),
     };
   }
 
@@ -692,7 +771,7 @@ class _PedidoActivoCard extends ConsumerWidget {
     // el stream lo pone al día.
     final pedido =
         ref.watch(pedidoEnVivoProvider(this.pedido.id)).asData?.value ??
-            this.pedido;
+        this.pedido;
     final text = Theme.of(context).textTheme;
     final hayMapa = pedido.latEntrega != null && pedido.lngEntrega != null;
     final info = _estadoInfo(pedido.estado);
@@ -709,7 +788,7 @@ class _PedidoActivoCard extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -719,26 +798,38 @@ class _PedidoActivoCard extends ConsumerWidget {
             children: [
               EstadoChip(estado: pedido.estado),
               const Spacer(),
-              Text(formatoPesos(pedido.total),
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                formatoPesos(pedido.total),
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
             ],
           ),
           const SizedBox(height: 14),
-          Text(pedido.restauranteNombre,
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            pedido.restauranteNombre,
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          Text('${pedido.cantidadItems} artículo(s) · Pedido #${pedido.id}',
-              style: text.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            '${pedido.cantidadItems} artículo(s) · Pedido #${pedido.id}',
+            style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(pedido.medioTransporte.icono,
-                  size: 16, color: AppColors.brand),
+              Icon(
+                pedido.medioTransporte.icono,
+                size: 16,
+                color: AppColors.brand,
+              ),
               const SizedBox(width: 6),
-              Text('Repartes ${pedido.medioTransporte.frase.toLowerCase()}',
-                  style: text.bodySmall?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                'Repartes ${pedido.medioTransporte.frase.toLowerCase()}',
+                style: text.bodySmall?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
 
@@ -751,12 +842,17 @@ class _PedidoActivoCard extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.location_on_outlined,
-                  size: 18, color: AppColors.textSecondary),
+              const Icon(
+                Icons.location_on_outlined,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Entregar en: ${pedido.direccionEntrega}',
-                    style: text.bodyMedium),
+                child: Text(
+                  'Entregar en: ${pedido.direccionEntrega}',
+                  style: text.bodyMedium,
+                ),
               ),
             ],
           ),
@@ -767,9 +863,13 @@ class _PedidoActivoCard extends ConsumerWidget {
               Icon(info.icono, size: 18, color: info.color),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(info.texto,
-                    style: TextStyle(
-                        color: info.color, fontWeight: FontWeight.w600)),
+                child: Text(
+                  info.texto,
+                  style: TextStyle(
+                    color: info.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -819,8 +919,9 @@ class _PedidoActivoCard extends ConsumerWidget {
                   ),
                 );
                 if (ok == true && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      _snackSuccess('¡Entrega confirmada!'));
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(_snackSuccess('¡Entrega confirmada!'));
                   ref.invalidate(pedidosActivosProvider);
                   ref.invalidate(historialDomiciliarioProvider);
                 }
@@ -855,22 +956,30 @@ class _EmisorGpsState extends ConsumerState<_EmisorGps> {
   @override
   void initState() {
     super.initState();
-    _sub = ref.read(ubicacionServiceProvider).flujoUbicacion().listen(
-      (pos) {
-        ref.read(pedidoServiceProvider).enviarUbicacion(widget.pedidoId, pos);
-        if (!mounted) return;
-        setState(() {
-          _ultima = pos;
-          _enviadas++;
-        });
-      },
-      onError: (_) {}, // sin permiso/servicio: no emite (el cliente ve la simulación)
-      onDone: () {
-        // El flujo terminó sin emitir nunca → permiso negado o GPS apagado.
-        // (Si ya emitió, fue un cierre normal del stream: no avisamos.)
-        if (mounted && _ultima == null) setState(() => _bloqueado = true);
-      },
-    );
+    _sub = ref
+        .read(ubicacionServiceProvider)
+        .flujoUbicacion()
+        .listen(
+          (pos) {
+            ref
+                .read(pedidoServiceProvider)
+                .enviarUbicacion(widget.pedidoId, pos);
+            if (!mounted) return;
+            setState(() {
+              _ultima = pos;
+              _enviadas++;
+            });
+          },
+          onError:
+              (
+                _,
+              ) {}, // sin permiso/servicio: no emite (el cliente ve la simulación)
+          onDone: () {
+            // El flujo terminó sin emitir nunca → permiso negado o GPS apagado.
+            // (Si ya emitió, fue un cierre normal del stream: no avisamos.)
+            if (mounted && _ultima == null) setState(() => _bloqueado = true);
+          },
+        );
   }
 
   @override
@@ -901,8 +1010,8 @@ class _EmisorGpsState extends ConsumerState<_EmisorGps> {
     final texto = _bloqueado
         ? 'Activá la ubicación para que el cliente te vea. Tocá aquí.'
         : (activo
-            ? 'Compartiendo tu ubicación en vivo · $_enviadas envíos'
-            : 'Buscando tu GPS… mantené la pantalla encendida');
+              ? 'Compartiendo tu ubicación en vivo · $_enviadas envíos'
+              : 'Buscando tu GPS… mantené la pantalla encendida');
     return GestureDetector(
       onTap: _bloqueado ? _abrirAjustes : null,
       child: Container(
@@ -921,11 +1030,13 @@ class _EmisorGpsState extends ConsumerState<_EmisorGps> {
               child: Text(
                 texto,
                 style: TextStyle(
-                    color: color, fontWeight: FontWeight.w600, fontSize: 12.5),
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
               ),
             ),
-            if (_bloqueado)
-              Icon(Icons.chevron_right, size: 18, color: color),
+            if (_bloqueado) Icon(Icons.chevron_right, size: 18, color: color),
           ],
         ),
       ),
@@ -955,14 +1066,16 @@ class _BotonRecogerState extends ConsumerState<_BotonRecoger> {
       await ref.read(pedidoServiceProvider).marcarVoyARecoger(widget.pedidoId);
       ref.invalidate(pedidosActivosProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(_snackSuccess(
-            'El restaurante ya sabe que vas en camino a recoger.'));
+        ScaffoldMessenger.of(context).showSnackBar(
+          _snackSuccess('El restaurante ya sabe que vas en camino a recoger.'),
+        );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _enviando = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(_snackError('No se pudo avisar: $e'));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_snackError('No se pudo avisar: $e'));
       }
     }
   }
@@ -999,9 +1112,10 @@ class _AvisoRecogiendo extends StatelessWidget {
             child: Text(
               'Vas en camino a recoger · espera a que el restaurante termine.',
               style: TextStyle(
-                  color: AppColors.brand,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12.5),
+                color: AppColors.brand,
+                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+              ),
             ),
           ),
         ],
@@ -1036,13 +1150,15 @@ class _BotonSalidaState extends ConsumerState<_BotonSalida> {
       ref.invalidate(pedidosActivosProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            _snackSuccess('¡En camino! El cliente ya te ve en el mapa.'));
+          _snackSuccess('¡En camino! El cliente ya te ve en el mapa.'),
+        );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _enviando = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(_snackError('No se pudo salir: $e'));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_snackError('No se pudo salir: $e'));
       }
     }
   }
@@ -1066,11 +1182,14 @@ class _RutaMapa extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncRestaurante =
-        ref.watch(restauranteDetalleProvider(pedido.restauranteId));
+    final asyncRestaurante = ref.watch(
+      restauranteDetalleProvider(pedido.restauranteId),
+    );
     final recorrido = ref.watch(rutaPedidoProvider(pedido.id)).asData?.value;
-    final domiciliario =
-        ref.watch(seguimientoDomiciliarioProvider(pedido.id)).asData?.value;
+    final domiciliario = ref
+        .watch(seguimientoDomiciliarioProvider(pedido.id))
+        .asData
+        ?.value;
 
     return asyncRestaurante.when(
       loading: () => const SizedBox(
@@ -1093,17 +1212,21 @@ class _RutaMapa extends ConsumerWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(pedido.medioTransporte.icono,
-                    size: 16, color: AppColors.textSecondary),
+                Icon(
+                  pedido.medioTransporte.icono,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   '${formatoDistancia(recorrido.distanciaMetros)} · '
                   '${formatoDuracion(pedido.medioTransporte.tiempoSegundos(recorrido.distanciaMetros))} '
                   'hasta la entrega',
                   style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13),
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -1133,8 +1256,10 @@ class _HistorialDomiciliario extends ConsumerWidget {
         if (pedidos.isEmpty) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('Aún no tienes entregas registradas.',
-                style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(
+              'Aún no tienes entregas registradas.',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           );
         }
         return Column(
@@ -1166,14 +1291,19 @@ class _HistorialTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(pedido.restauranteNombre,
-                    style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  pedido.restauranteNombre,
+                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 2),
-                Text(pedido.direccionEntrega,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall
-                        ?.copyWith(color: AppColors.textSecondary)),
+                Text(
+                  pedido.direccionEntrega,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1183,9 +1313,10 @@ class _HistorialTile extends StatelessWidget {
             children: [
               EstadoChip(estado: pedido.estado),
               const SizedBox(height: 4),
-              Text(formatoPesos(pedido.total),
-                  style: text.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                formatoPesos(pedido.total),
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ],
           ),
         ],
@@ -1196,10 +1327,12 @@ class _HistorialTile extends StatelessWidget {
 
 /// SnackBar premium: tarjeta flotante con borde de color, ícono y acción
 /// opcional. Mismo lenguaje que el helper del checkout.
-SnackBar _snack(String texto,
-    {required IconData icono,
-    required Color color,
-    SnackBarAction? accion}) {
+SnackBar _snack(
+  String texto, {
+  required IconData icono,
+  required Color color,
+  SnackBarAction? accion,
+}) {
   return SnackBar(
     behavior: SnackBarBehavior.floating,
     backgroundColor: AppColors.surface,
@@ -1213,8 +1346,10 @@ SnackBar _snack(String texto,
         Icon(icono, color: color, size: 20),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(texto,
-              style: const TextStyle(color: AppColors.textPrimary)),
+          child: Text(
+            texto,
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
         ),
       ],
     ),
@@ -1222,15 +1357,21 @@ SnackBar _snack(String texto,
   );
 }
 
-SnackBar _snackSuccess(String texto, {SnackBarAction? accion}) => _snack(texto,
-    icono: Icons.check_circle_rounded,
-    color: AppColors.success,
-    accion: accion);
-SnackBar _snackError(String texto, {SnackBarAction? accion}) => _snack(texto,
-    icono: Icons.error_outline_rounded,
-    color: AppColors.error,
-    accion: accion);
-SnackBar _snackInfo(String texto, {SnackBarAction? accion}) => _snack(texto,
-    icono: Icons.info_outline_rounded,
-    color: AppColors.brand,
-    accion: accion);
+SnackBar _snackSuccess(String texto, {SnackBarAction? accion}) => _snack(
+  texto,
+  icono: Icons.check_circle_rounded,
+  color: AppColors.success,
+  accion: accion,
+);
+SnackBar _snackError(String texto, {SnackBarAction? accion}) => _snack(
+  texto,
+  icono: Icons.error_outline_rounded,
+  color: AppColors.error,
+  accion: accion,
+);
+SnackBar _snackInfo(String texto, {SnackBarAction? accion}) => _snack(
+  texto,
+  icono: Icons.info_outline_rounded,
+  color: AppColors.brand,
+  accion: accion,
+);

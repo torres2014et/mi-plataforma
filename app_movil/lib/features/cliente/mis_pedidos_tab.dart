@@ -14,6 +14,7 @@ import '../shared/widgets/fondo_aurora.dart';
 import '../shared/widgets/imagen_placeholder.dart';
 import '../shared/widgets/shimmer_carga.dart';
 import '../shared/widgets/tarjeta_presionable.dart';
+import '../shared/widgets/escena_domicilio.dart';
 
 /// Filtros del listado de pedidos.
 enum _Filtro { todos, enCurso, entregados }
@@ -30,10 +31,10 @@ class _MisPedidosTabState extends ConsumerState<MisPedidosTab> {
   _Filtro _filtro = _Filtro.todos;
 
   bool _coincide(Pedido p) => switch (_filtro) {
-        _Filtro.todos => true,
-        _Filtro.enCurso => p.estado.estaActivo,
-        _Filtro.entregados => p.estado == EstadoPedido.entregado,
-      };
+    _Filtro.todos => true,
+    _Filtro.enCurso => p.estado.estaActivo,
+    _Filtro.entregados => p.estado == EstadoPedido.entregado,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -46,46 +47,50 @@ class _MisPedidosTabState extends ConsumerState<MisPedidosTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-            child: Text('Mis pedidos',
-                style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          ),
-          _Segmentos(
-            actual: _filtro,
-            onCambio: (f) => setState(() => _filtro = f),
-          ),
-          const SizedBox(height: 4),
-          Expanded(
-            child: asyncPedidos.when(
-              loading: () => const _SkeletonPedidos(),
-              error: (e, _) => Center(
-                child: Text('Error: $e',
-                    style: const TextStyle(color: AppColors.error)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: Text(
+                'Mis pedidos',
+                style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
-              data: (pedidos) {
-                final lista = pedidos.where(_coincide).toList();
-                return RefreshIndicator(
-                  color: AppColors.brand,
-                  onRefresh: () async =>
-                      ref.refresh(misPedidosProvider.future),
-                  child: lista.isEmpty
-                      ? _Vacio(filtro: _filtro)
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          itemCount: lista.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, i) => AparicionAnimada(
-                            delay: AparicionAnimada.escalonado(i),
-                            child: _PedidoCard(pedido: lista[i]),
-                          ),
-                        ),
-                );
-              },
             ),
-          ),
-        ],
+            _Segmentos(
+              actual: _filtro,
+              onCambio: (f) => setState(() => _filtro = f),
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: asyncPedidos.when(
+                loading: () => const _SkeletonPedidos(),
+                error: (e, _) => Center(
+                  child: Text(
+                    'Error: $e',
+                    style: const TextStyle(color: AppColors.error),
+                  ),
+                ),
+                data: (pedidos) {
+                  final lista = pedidos.where(_coincide).toList();
+                  return RefreshIndicator(
+                    color: AppColors.brand,
+                    onRefresh: () async =>
+                        ref.refresh(misPedidosProvider.future),
+                    child: lista.isEmpty
+                        ? _Vacio(filtro: _filtro)
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                            itemCount: lista.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, i) => AparicionAnimada(
+                              delay: AparicionAnimada.escalonado(i),
+                              child: _PedidoCard(pedido: lista[i]),
+                            ),
+                          ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -127,14 +132,18 @@ class _Segmentos extends StatelessWidget {
         decoration: BoxDecoration(
           color: activo ? AppColors.brand : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: activo ? AppColors.brand : AppColors.border),
+          border: Border.all(
+            color: activo ? AppColors.brand : AppColors.border,
+          ),
         ),
-        child: Text(label,
-            style: TextStyle(
-              color: activo ? Colors.white : AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-              fontSize: 13.5,
-            )),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: activo ? Colors.white : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13.5,
+          ),
+        ),
       ),
     );
   }
@@ -166,7 +175,7 @@ class _PedidoCard extends ConsumerWidget {
     // estado (cae al estado del snapshot mientras el stream emite el primero).
     final estado =
         ref.watch(pedidoEnVivoProvider(pedido.id)).asData?.value.estado ??
-            pedido.estado;
+        pedido.estado;
     final flujo = EstadoPedido.flujo;
     final idx = flujo.indexOf(estado);
     final progreso = idx >= 0 ? (idx + 1) / flujo.length : 0.0;
@@ -176,7 +185,7 @@ class _PedidoCard extends ConsumerWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
@@ -216,22 +225,28 @@ class _PedidoCard extends ConsumerWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(pedido.restauranteNombre,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w700)),
+                              child: Text(
+                                pedido.restauranteNombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             EstadoChip(estado: estado),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(_resumenItems,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall
-                                ?.copyWith(color: AppColors.textSecondary)),
+                        Text(
+                          _resumenItems,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -251,8 +266,7 @@ class _PedidoCard extends ConsumerWidget {
                       value: valor,
                       minHeight: 5,
                       backgroundColor: AppColors.surfaceVariant,
-                      valueColor:
-                          const AlwaysStoppedAnimation(AppColors.brand),
+                      valueColor: const AlwaysStoppedAnimation(AppColors.brand),
                     ),
                   ),
                 ),
@@ -261,12 +275,16 @@ class _PedidoCard extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('$_fecha · #${pedido.id}',
-                      style: text.bodySmall
-                          ?.copyWith(color: AppColors.textMuted)),
-                  Text(formatoPesos(pedido.total),
-                      style: text.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    '$_fecha · #${pedido.id}',
+                    style: text.bodySmall?.copyWith(color: AppColors.textMuted),
+                  ),
+                  Text(
+                    formatoPesos(pedido.total),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -290,7 +308,7 @@ class _SkeletonPedidos extends StatelessWidget {
       itemBuilder: (_, __) => Container(
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border),
         ),
         padding: const EdgeInsets.all(14),
@@ -323,23 +341,27 @@ class _Vacio extends StatelessWidget {
   const _Vacio({required this.filtro});
 
   String get _texto => switch (filtro) {
-        _Filtro.enCurso => 'No tienes pedidos en curso',
-        _Filtro.entregados => 'Aún no tienes entregas',
-        _Filtro.todos => 'Aún no tienes pedidos',
-      };
+    _Filtro.enCurso => 'No tienes pedidos en curso',
+    _Filtro.entregados => 'Aún no tienes entregas',
+    _Filtro.todos => 'Aún no tienes pedidos',
+  };
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       // ListView para que el RefreshIndicator/scroll siga disponible.
       children: [
-        const SizedBox(height: 120),
-        const Icon(Icons.receipt_long_outlined,
-            size: 56, color: AppColors.textMuted),
-        const SizedBox(height: 12),
+        const SizedBox(height: 100),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 32),
+          child: EscenaDomicilio(),
+        ),
+        const SizedBox(height: 16),
         Center(
-          child: Text(_texto,
-              style: const TextStyle(color: AppColors.textSecondary)),
+          child: Text(
+            _texto,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
         ),
       ],
     );

@@ -18,8 +18,8 @@ class Brand {
   static const Color c950 = Color(0xFF410F07);
 }
 
-/// Paleta central de la app, igualada a la web (tema oscuro premium estilo
-/// apps de delivery). Tener los colores en un solo lugar evita "colores mágicos"
+/// Paleta central de la app, igualada a la web (diseño "Noche", estilo
+/// Linear/Vercel: neutros fríos y el naranja solo como acento). Tener los colores en un solo lugar evita "colores mágicos"
 /// repartidos por las pantallas. **Tomar los colores de aquí, nunca hardcodear.**
 class AppColors {
   AppColors._();
@@ -35,33 +35,33 @@ class AppColors {
   static const Color brandLight = Brand.c400;
 
   // ---- Fondos (escala zinc, tema oscuro) ----
-  /// Fondo casi negro de la app (zinc-950+).
-  static const Color background = Color(0xFF0D0D0F);
+  /// Fondo casi negro de la app (zinc-950 "Noche" de la web).
+  static const Color background = Color(0xFF0A0A0B);
 
   /// Superficie / cards (zinc-900).
-  static const Color surface = Color(0xFF18181B);
+  static const Color surface = Color(0xFF131315);
 
   /// Cards (= [surface], se mantiene el nombre por compatibilidad).
-  static const Color card = Color(0xFF18181B);
+  static const Color card = Color(0xFF131315);
 
   /// Superficie elevada / chips / disabled (zinc-800).
-  static const Color surfaceVariant = Color(0xFF27272A);
+  static const Color surfaceVariant = Color(0xFF1C1C20);
 
   /// Relleno de los campos de formulario (zinc-800).
-  static const Color inputFill = Color(0xFF27272A);
+  static const Color inputFill = Color(0xFF1C1C20);
 
   // ---- Texto ----
   /// Texto principal (zinc-100).
-  static const Color textPrimary = Color(0xFFF4F4F5);
+  static const Color textPrimary = Color(0xFFEDEDEF);
 
   /// Alias de [textPrimary] (el spec de la web lo llama "textMain").
-  static const Color textMain = Color(0xFFF4F4F5);
+  static const Color textMain = Color(0xFFEDEDEF);
 
   /// Texto secundario (zinc-400).
-  static const Color textSecondary = Color(0xFFA1A1AA);
+  static const Color textSecondary = Color(0xFF8B8B93);
 
-  /// Texto muy atenuado / placeholder (zinc-600).
-  static const Color textMuted = Color(0xFF52525B);
+  /// Texto muy atenuado / placeholder (zinc-500).
+  static const Color textMuted = Color(0xFF636369);
 
   // ---- Bordes / divisores ----
   /// Borde tenue translúcido (blanco al 8%), como en la web: se adapta a la
@@ -80,6 +80,9 @@ class AppColors {
 
   /// Azul → confirmado / en camino.
   static const Color info = Color(0xFF60A5FA);
+
+  /// Borde un poco más visible (blanco al 12%), para tarjetas destacadas.
+  static final Color borderStrong = Colors.white.withValues(alpha: 0.12);
 
   /// Color de las estrellas de calificación.
   static const Color star = Color(0xFFFFC107);

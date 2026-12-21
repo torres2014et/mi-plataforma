@@ -18,7 +18,7 @@ class PerfilCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -31,11 +31,14 @@ class PerfilCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user.nombre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      user.nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     _RolPill(label: user.rol.label),
                   ],
@@ -74,7 +77,7 @@ class _Avatar extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppColors.brand.withValues(alpha: 0.45),
+            color: Colors.transparent,
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -85,7 +88,7 @@ class _Avatar extends StatelessWidget {
         style: const TextStyle(
           color: Colors.white,
           fontSize: 24,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -129,8 +132,10 @@ class _InfoRow extends StatelessWidget {
         Icon(icono, size: 18, color: AppColors.textSecondary),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(valor,
-              style: const TextStyle(color: AppColors.textSecondary)),
+          child: Text(
+            valor,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
         ),
       ],
     );

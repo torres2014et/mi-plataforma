@@ -89,7 +89,7 @@ class RestauranteCard extends StatelessWidget {
                       color: Colors.black.withValues(alpha: 0.55),
                       alignment: Alignment.center,
                       child: const _Pildora(
-                        texto: 'CERRADO',
+                        texto: 'Cerrado',
                         color: Colors.white,
                         fondo: Colors.black54,
                       ),
@@ -103,14 +103,20 @@ class RestauranteCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.star_rounded,
-                            color: AppColors.star, size: 15),
+                        const Icon(
+                          Icons.star_rounded,
+                          color: AppColors.star,
+                          size: 15,
+                        ),
                         const SizedBox(width: 3),
-                        Text(restaurante.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12.5)),
+                        Text(
+                          restaurante.rating.toStringAsFixed(1),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.5,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -123,14 +129,20 @@ class RestauranteCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.schedule,
-                            color: Colors.white, size: 14),
+                        const Icon(
+                          Icons.schedule,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                         const SizedBox(width: 4),
-                        Text('${restaurante.tiempoEntregaMin} min',
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12.5)),
+                        Text(
+                          '${restaurante.tiempoEntregaMin} min',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -145,25 +157,33 @@ class RestauranteCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(restaurante.nombre,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3)),
+                        child: Text(
+                          restaurante.nombre,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
                       ),
                       if (!cerrado)
                         const _PuntoEstado(
-                            color: AppColors.success, texto: 'Abierto'),
+                          color: AppColors.success,
+                          texto: 'Abierto',
+                        ),
                     ],
                   ),
                   const SizedBox(height: 5),
-                  Text(restaurante.descripcion,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.35)),
+                  Text(
+                    restaurante.descripcion,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -209,7 +229,9 @@ class _BadgeOscuro extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: Colors.white.withValues(alpha: 0.14), width: 0.8),
+              color: Colors.white.withValues(alpha: 0.14),
+              width: 0.8,
+            ),
           ),
           child: child,
         ),
@@ -222,8 +244,11 @@ class _Pildora extends StatelessWidget {
   final String texto;
   final Color color;
   final Color fondo;
-  const _Pildora(
-      {required this.texto, required this.color, required this.fondo});
+  const _Pildora({
+    required this.texto,
+    required this.color,
+    required this.fondo,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -233,9 +258,14 @@ class _Pildora extends StatelessWidget {
         color: fondo,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(texto,
-          style: TextStyle(
-              color: color, fontWeight: FontWeight.w800, letterSpacing: 1)),
+      child: Text(
+        texto,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0,
+        ),
+      ),
     );
   }
 }
@@ -256,9 +286,14 @@ class _PuntoEstado extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(texto,
-            style: TextStyle(
-                color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(
+          texto,
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
@@ -296,11 +331,14 @@ class _ChipInfo extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 5),
-          Text(texto,
-              style: TextStyle(
-                  fontSize: 12,
-                  color: color,
-                  fontWeight: destacar ? FontWeight.w700 : FontWeight.w500)),
+          Text(
+            texto,
+            style: TextStyle(
+              fontSize: 12,
+              color: color,
+              fontWeight: destacar ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
