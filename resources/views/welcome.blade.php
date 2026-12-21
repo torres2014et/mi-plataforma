@@ -56,10 +56,25 @@
 {{-- ══════════════════════════════════════════════
      HERO
 ══════════════════════════════════════════════ --}}
-<section class="relative overflow-hidden bg-zinc-950">
+<section class="relative overflow-hidden bg-zinc-950" data-hero-luz>
+    {{-- Fondo animado: luces que flotan, rayos desde arriba, cuadrícula con destellos. --}}
+    <div class="aurora" aria-hidden="true">
+        <div class="aurora-rayos"></div>
+        <div class="aurora-luz aurora-luz-1"></div>
+        <div class="aurora-luz aurora-luz-2"></div>
+        <div class="aurora-luz aurora-luz-3"></div>
+    </div>
     <div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute inset-x-0 top-0 h-[600px] pointer-events-none" aria-hidden="true"
-         style="background:radial-gradient(800px 380px at 50% -60px, rgba(242,92,46,0.10), transparent 70%)"></div>
+    <div class="pulsos" aria-hidden="true">
+        {{-- Cada destello va sobre una línea de la cuadrícula de 64px (top/left múltiplos de 64). --}}
+        @foreach([[128, 7, 0], [320, 9, 2.5], [512, 8, 5.2], [256, 11, 7.4]] as [$top, $t, $d])
+            <span class="pulso-x" style="top:{{ $top }}px;--t:{{ $t }}s;--d:{{ $d }}s"></span>
+        @endforeach
+        @foreach([[384, 6, 1.2], [832, 7.5, 3.8], [1152, 6.5, 6.1], [640, 8, 9]] as [$left, $t, $d])
+            <span class="pulso-y" style="left:{{ $left }}px;--t:{{ $t }}s;--d:{{ $d }}s"></span>
+        @endforeach
+    </div>
+    <div class="hero-luz absolute inset-0 pointer-events-none" aria-hidden="true"></div>
 
     <div class="relative max-w-6xl mx-auto px-6 pt-36 pb-20 lg:pt-44">
         <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
@@ -76,8 +91,9 @@
                 </a>
 
                 <h1 class="font-semibold text-zinc-50 leading-[0.98] mb-6" style="font-size:clamp(2.75rem, 6vw, 5.25rem);letter-spacing:-0.05em">
-                    <span class="intro-mask"><span class="intro-line" style="--d:60ms">El sabor de Ubaté,</span></span>
-                    <span class="intro-mask"><span class="intro-line text-zinc-500" style="--d:160ms">en tu puerta.</span></span>
+                    {{-- Palabra por palabra, saliendo de un desenfoque; retrasos que se acortan. --}}
+                    <span class="block">@foreach(['El', 'sabor', 'de', 'Ubaté,'] as $i => $w)<span class="blur-in" style="--d:{{ [80, 140, 190, 230][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
+                    <span class="block text-zinc-500">@foreach(['en', 'tu', 'puerta.'] as $i => $w)<span class="blur-in" style="--d:{{ [300, 340, 370][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
                 </h1>
 
                 <p class="intro text-zinc-400 text-lg leading-relaxed mb-10 max-w-md" style="--d:260ms;--rise:10px">
@@ -100,8 +116,8 @@
             </div>
 
             {{-- Vista previa del seguimiento --}}
-            <div class="intro hidden lg:block" style="--d:200ms;--rise:24px;--dur:800ms">
-                <div class="rounded-2xl border border-white/[0.08] bg-zinc-900/80 backdrop-blur p-1.5 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+            <div class="intro hidden sm:block max-w-lg w-full mx-auto lg:max-w-none lg:mx-0" style="--d:200ms;--rise:24px;--dur:800ms">
+                <div class="beam-border rounded-2xl border border-white/[0.08] bg-zinc-900/80 backdrop-blur p-1.5 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
                     <div class="rounded-xl border border-white/[0.06] bg-zinc-950 overflow-hidden">
                         <div class="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
                             <div class="flex items-center gap-1.5">
@@ -143,7 +159,19 @@
                                     <path d="M 40 80 Q 100 80 125 55 Q 160 25 290 80" stroke="#f25c2e" stroke-width="1.5" stroke-dasharray="4 4"/>
                                 </svg>
                                 <span class="absolute top-1/2 left-[11%] -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-zinc-500 ring-4 ring-zinc-500/15"></span>
-                                <span style="--d:1300ms" class="intro-pop absolute top-[30%] left-[52%] w-3 h-3 rounded-full bg-brand-500 ring-4 ring-brand-500/20"></span>
+                                <span style="--d:1300ms" class="solo-quieto intro-pop absolute top-[30%] left-[52%] w-3 h-3 rounded-full bg-brand-500 ring-4 ring-brand-500/20"></span>
+                                {{-- La moto recorre la ruta en bucle: explica el seguimiento en vivo. --}}
+                                <svg class="solo-movimiento absolute inset-0 w-full h-full" viewBox="0 0 340 160" preserveAspectRatio="none" aria-hidden="true">
+                                    <g opacity="0">
+                                        <animateMotion dur="5.5s" begin="1.7s" repeatCount="indefinite" calcMode="spline"
+                                                       keyPoints="0;1;1" keyTimes="0;0.82;1" keySplines="0.77 0 0.175 1;0 0 1 1"
+                                                       path="M 40 80 Q 100 80 125 55 Q 160 25 290 80"/>
+                                        <animate attributeName="opacity" dur="5.5s" begin="1.7s" repeatCount="indefinite"
+                                                 values="0;1;1;0;0" keyTimes="0;0.06;0.8;0.88;1"/>
+                                        <circle r="9" fill="#f25c2e" opacity="0.18"/>
+                                        <circle r="4.5" fill="#f25c2e" stroke="#fff" stroke-width="1.5"/>
+                                    </g>
+                                </svg>
                                 <span class="absolute top-1/2 right-[13%] -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-zinc-100 ring-4 ring-white/10"></span>
                             </div>
 
@@ -182,7 +210,7 @@
                 ['En vivo', 'seguimiento en el mapa'],
             ] as $k => [$stat, $label])
                 <div class="py-8 {{ $k ? 'md:pl-8' : '' }}">
-                    <p class="font-mono text-2xl text-zinc-100 tracking-tight">{{ $stat }}</p>
+                    <p class="font-mono text-2xl text-zinc-100 tracking-tight" @if(is_int($stat)) data-countup @endif>{{ $stat }}</p>
                     <p class="text-sm text-zinc-500 mt-1">{{ $label }}</p>
                 </div>
             @endforeach

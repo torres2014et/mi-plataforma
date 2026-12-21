@@ -7,6 +7,51 @@
 /* Keyframes del design system compartido. Se escriben aquí como CSS plano
    (no vía theme.extend de Tailwind) para que el build siempre las incluya,
    sin depender de que alguna vista use la utilidad `animate-*` asociada. */
+/* ── Movimiento "Noche" (2026-12-21) ──────────────────────────────
+   Curvas compartidas: ease-out fuerte para entradas, ease-in-out
+   para lo que se mueve en pantalla. */
+:root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+/* Titular que aparece palabra por palabra saliendo de un desenfoque. */
+@keyframes blurIn {
+    from { opacity: 0; filter: blur(10px); transform: translateY(8px); }
+    to   { opacity: 1; filter: blur(0);    transform: none; }
+}
+@keyframes soloFade { from { opacity: 0; } }
+/* Fondo animado del hero: luces que flotan despacio y destellos que
+   recorren las líneas de la cuadrícula. */
+@keyframes auroraA {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(8%, 6%, 0) scale(1.12); }
+    100% { transform: translate3d(-4%, 10%, 0) scale(0.95); }
+}
+@keyframes auroraB {
+    0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50%  { transform: translate3d(-10%, 4%, 0) scale(1.08) rotate(8deg); }
+    100% { transform: translate3d(6%, -6%, 0) scale(1.15) rotate(-6deg); }
+}
+@keyframes rayos {
+    0%, 100% { opacity: 0.55; transform: rotate(-2deg); }
+    50%      { opacity: 1;    transform: rotate(2deg); }
+}
+@keyframes pulsoX {
+    from { transform: translateX(-160px); }
+    to   { transform: translateX(110vw); }
+}
+@keyframes pulsoY {
+    from { transform: translateY(-160px); }
+    to   { transform: translateY(900px); }
+}
+/* Haz de luz que recorre el borde de una tarjeta destacada. */
+@property --beam-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+@keyframes beamSpin { to { --beam-angle: 360deg; } }
+
 @keyframes revealUp {
     from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -633,5 +678,151 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+}
+
+@layer components {
+    /* ── Movimiento "Noche" ─────────────────────────────────── */
+
+    /* Palabra que entra desde un desenfoque (titulares de portada y login).
+       Cada palabra lleva su retraso en --d. */
+    .blur-in {
+        display: inline-block;
+        animation: blurIn var(--dur, 700ms) var(--ease-out) var(--d, 0ms) both;
+    }
+    html.mp-splash-activo .blur-in { animation-delay: calc(var(--d, 0ms) + 2100ms); }
+
+    /* Borde con un haz de luz naranja que gira despacio (solo vitrinas de
+       la portada). La tarjeta necesita position:relative y esquinas propias. */
+    .beam-border { position: relative; isolation: isolate; }
+    .beam-border::before {
+        content: '';
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        background: conic-gradient(from var(--beam-angle), transparent 0deg, transparent 290deg, rgba(242, 92, 46, 0.9) 330deg, rgba(255, 255, 255, 0.7) 345deg, transparent 360deg);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: beamSpin 6s linear infinite;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* Tarjetas interactivas: además del reflejo, el borde se ilumina
+       cerca del cursor (mismas variables --x/--y de interactions.js). */
+    @media (hover: hover) and (pointer: fine) {
+        .card-interactive::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: radial-gradient(240px circle at var(--x) var(--y), rgba(255, 255, 255, 0.4), transparent 70%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 200ms ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .card-interactive:hover::before { opacity: 1; }
+
+        /* Flecha de los botones que se asoma al pasar el mouse. */
+        .btn-primary svg:last-child, .btn-secondary svg:last-child, .btn-ghost svg:last-child,
+        a.group svg.flecha {
+            transition: transform 160ms var(--ease-out);
+        }
+        .btn-primary:hover svg:last-child:not(.animate-spin),
+        .btn-secondary:hover svg:last-child:not(.animate-spin) { transform: translateX(2px); }
+    }
+
+    /* Luz que sigue al mouse sobre la cuadrícula del hero (portada). */
+    .hero-luz {
+        background-image:
+            linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px);
+        background-size: 64px 64px;
+        -webkit-mask-image: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+        mask-image: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+        opacity: 0;
+        transition: opacity 400ms ease;
+    }
+    .hero-luz.activa { opacity: 1; }
+
+    /* ── Fondo animado del hero ───────────────────────────── */
+    .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .aurora-luz {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(90px);
+        will-change: transform;
+    }
+    .aurora-luz-1 {
+        width: 46rem; height: 30rem; top: -14rem; left: 30%;
+        background: radial-gradient(closest-side, rgba(242, 92, 46, 0.30), transparent);
+        animation: auroraA 22s ease-in-out infinite alternate;
+    }
+    .aurora-luz-2 {
+        width: 34rem; height: 26rem; top: 10rem; right: -10rem;
+        background: radial-gradient(closest-side, rgba(255, 170, 120, 0.14), transparent);
+        animation: auroraB 28s ease-in-out infinite alternate;
+    }
+    .aurora-luz-3 {
+        width: 30rem; height: 22rem; bottom: -8rem; left: -8rem;
+        background: radial-gradient(closest-side, rgba(242, 92, 46, 0.12), transparent);
+        animation: auroraB 34s ease-in-out -10s infinite alternate-reverse;
+    }
+    /* Rayos de luz que caen desde arriba (como un foco), oscilan despacio. */
+    .aurora-rayos {
+        position: absolute;
+        top: -10%; left: 50%;
+        width: 140%; height: 120%;
+        margin-left: -70%;
+        transform-origin: 50% 0;
+        background: conic-gradient(from 180deg at 50% 0%,
+            transparent 150deg,
+            rgba(255, 255, 255, 0.035) 165deg,
+            transparent 172deg,
+            rgba(242, 92, 46, 0.05) 182deg,
+            transparent 190deg,
+            rgba(255, 255, 255, 0.03) 198deg,
+            transparent 210deg);
+        -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 80%);
+        mask-image: linear-gradient(to bottom, #000 20%, transparent 80%);
+        animation: rayos 14s ease-in-out infinite;
+    }
+    /* Destellos: un trazo de luz que viaja por una línea de la cuadrícula.
+       La posición (top/left), duración y retraso los pone la vista. */
+    .pulsos {
+        position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+        -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 10%, #000 35%, transparent 80%);
+        mask-image: radial-gradient(ellipse 75% 70% at 50% 10%, #000 35%, transparent 80%);
+    }
+    .pulso-x, .pulso-y { position: absolute; will-change: transform; }
+    .pulso-x {
+        left: 0; height: 1px; width: 160px;
+        background: linear-gradient(90deg, transparent, rgba(242, 92, 46, 0.9), rgba(255, 255, 255, 0.9));
+        animation: pulsoX var(--t, 7s) linear var(--d, 0s) infinite;
+        transform: translateX(-160px);
+    }
+    .pulso-y {
+        top: 0; width: 1px; height: 160px;
+        background: linear-gradient(180deg, transparent, rgba(242, 92, 46, 0.9), rgba(255, 255, 255, 0.9));
+        animation: pulsoY var(--t, 6s) linear var(--d, 0s) infinite;
+        transform: translateY(-160px);
+    }
+
+    .solo-quieto { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .solo-quieto { display: block; }
+        .blur-in { animation-name: soloFade; }
+        .beam-border::before { animation: none; }
+        .hero-luz { display: none; }
+        .aurora-luz, .aurora-rayos { animation: none; }
+        .pulsos { display: none; }
+        .solo-movimiento { display: none; }
     }
 }

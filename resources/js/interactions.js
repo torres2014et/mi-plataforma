@@ -239,7 +239,35 @@ function initEnvioUnico() {
     });
 }
 
+/**
+ * Luz que sigue al mouse sobre la cuadrícula del hero (.hero-luz dentro de
+ * [data-hero-luz]). Solo en portada, con mouse fino y sin reducción de
+ * movimiento. Un requestAnimationFrame por cuadro, no por evento.
+ */
+function initHeroLuz() {
+    const zona = document.querySelector('[data-hero-luz]');
+    const luz = zona && zona.querySelector('.hero-luz');
+    if (!luz || reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    let x = 0, y = 0, pendiente = false;
+    zona.addEventListener('pointermove', (e) => {
+        const r = zona.getBoundingClientRect();
+        x = e.clientX - r.left;
+        y = e.clientY - r.top;
+        luz.classList.add('activa');
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(() => {
+            luz.style.setProperty('--mx', `${x}px`);
+            luz.style.setProperty('--my', `${y}px`);
+            pendiente = false;
+        });
+    }, { passive: true });
+    zona.addEventListener('pointerleave', () => luz.classList.remove('activa'));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initHeroLuz();
     initEnvioUnico();
     initScrollReveal();
     initCardInteractive();

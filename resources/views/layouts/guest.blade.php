@@ -91,8 +91,8 @@
 
             <div>
                 <h2 class="text-[40px] font-semibold text-zinc-50 leading-[1.05] mb-4" style="letter-spacing:-0.04em">
-                    <span class="intro-mask"><span class="intro-line" style="--d:0ms;--dur:700ms">El sabor de Ubaté,</span></span>
-                    <span class="intro-mask"><span class="intro-line text-zinc-500" style="--d:90ms;--dur:700ms">en tu puerta.</span></span>
+                    <span class="block">@foreach(['El', 'sabor', 'de', 'Ubaté,'] as $i => $w)<span class="blur-in" style="--d:{{ [0, 60, 110, 150][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
+                    <span class="block text-zinc-500">@foreach(['en', 'tu', 'puerta.'] as $i => $w)<span class="blur-in" style="--d:{{ [210, 250, 280][$i] }}ms">{{ $w }}</span>{{ $loop->last ? '' : ' ' }}@endforeach</span>
                 </h2>
                 <p class="intro text-zinc-400 text-[15px] leading-relaxed mb-10 max-w-sm" style="--d:200ms;--rise:8px">
                     La plataforma de domicilios pensada para los negocios y clientes del municipio.
