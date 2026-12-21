@@ -247,7 +247,7 @@ function initEnvioUnico() {
 function initHeroLuz() {
     const zona = document.querySelector('[data-hero-luz]');
     const luz = zona && zona.querySelector('.hero-luz');
-    if (!luz || reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!luz || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     let x = 0, y = 0, pendiente = false;
     zona.addEventListener('pointermove', (e) => {

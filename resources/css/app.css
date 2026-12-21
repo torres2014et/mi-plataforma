@@ -816,13 +816,18 @@
     }
 
     .solo-quieto { display: none; }
+    /* Con "reducir movimiento" (p. ej. Windows con los efectos de animación
+       apagados) la portada NO queda quieta: el usuario pidió que el fondo se
+       mueva siempre. Se mantiene en una versión más lenta y tranquila. */
     @media (prefers-reduced-motion: reduce) {
         .solo-quieto { display: block; }
         .blur-in { animation-name: soloFade; }
-        .beam-border::before { animation: none; }
-        .hero-luz { display: none; }
-        .aurora-luz, .aurora-rayos { animation: none; }
-        .pulsos { display: none; }
+        .beam-border::before { animation-duration: 12s; }
+        .aurora-luz-1 { animation-duration: 40s; }
+        .aurora-luz-2 { animation-duration: 50s; }
+        .aurora-luz-3 { animation-duration: 60s; }
+        .aurora-rayos { animation-duration: 24s; }
+        .pulso-x, .pulso-y { animation-duration: calc(var(--t, 7s) * 1.6); }
         .solo-movimiento { display: none; }
     }
 }

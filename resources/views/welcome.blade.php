@@ -155,24 +155,63 @@
                                 <div class="absolute top-1/2 left-0 right-0 h-px bg-zinc-800"></div>
                                 <div class="absolute left-1/3 top-0 bottom-0 w-px bg-zinc-800"></div>
                                 <div class="absolute left-2/3 top-0 bottom-0 w-px bg-zinc-800"></div>
-                                <svg class="intro-draw absolute inset-0 w-full h-full" style="--d:850ms" viewBox="0 0 340 160" fill="none" preserveAspectRatio="none">
-                                    <path d="M 40 80 Q 100 80 125 55 Q 160 25 290 80" stroke="#f25c2e" stroke-width="1.5" stroke-dasharray="4 4"/>
-                                </svg>
-                                <span class="absolute top-1/2 left-[11%] -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-zinc-500 ring-4 ring-zinc-500/15"></span>
-                                <span style="--d:1300ms" class="solo-quieto intro-pop absolute top-[30%] left-[52%] w-3 h-3 rounded-full bg-brand-500 ring-4 ring-brand-500/20"></span>
-                                {{-- La moto recorre la ruta en bucle: explica el seguimiento en vivo. --}}
-                                <svg class="solo-movimiento absolute inset-0 w-full h-full" viewBox="0 0 340 160" preserveAspectRatio="none" aria-hidden="true">
+                                {{-- Mapa: ruta + moto que la recorre (todo en un SVG sin deformar). --}}
+                                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 420 160" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
+                                    {{-- Ruta pendiente (punteada) --}}
+                                    <path class="intro-draw" style="--d:850ms" d="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80" stroke="#f25c2e" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                    {{-- Tramo ya recorrido: se llena detrás de la moto --}}
+                                    <path d="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80" pathLength="1" stroke="#f25c2e" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1">
+                                        <animate attributeName="stroke-dashoffset" dur="6s" begin="1.6s" repeatCount="indefinite" calcMode="spline"
+                                                 values="1;0;0" keyTimes="0;0.8;1" keySplines="0.65 0 0.35 1;0 0 1 1"/>
+                                        <animate attributeName="opacity" dur="6s" begin="1.6s" repeatCount="indefinite"
+                                                 values="1;1;1;0" keyTimes="0;0.8;0.92;1"/>
+                                    </path>
+                                    {{-- Restaurante (origen) y casa (destino) --}}
+                                    <circle cx="50" cy="96" r="9" fill="#a1a1aa" opacity="0.15"/>
+                                    <circle cx="50" cy="96" r="4.5" fill="#71717a"/>
+                                    <circle cx="370" cy="80" r="9" fill="#fff" opacity="0.12">
+                                        <animate attributeName="r" dur="2s" repeatCount="indefinite" values="7;12;7"/>
+                                        <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0.18;0;0.18"/>
+                                    </circle>
+                                    <circle cx="370" cy="80" r="4.5" fill="#f4f4f5"/>
+
+                                    {{-- La moto: sigue la ruta e inclina con la curva (rotate="auto"). --}}
                                     <g opacity="0">
-                                        <animateMotion dur="5.5s" begin="1.7s" repeatCount="indefinite" calcMode="spline"
-                                                       keyPoints="0;1;1" keyTimes="0;0.82;1" keySplines="0.77 0 0.175 1;0 0 1 1"
-                                                       path="M 40 80 Q 100 80 125 55 Q 160 25 290 80"/>
-                                        <animate attributeName="opacity" dur="5.5s" begin="1.7s" repeatCount="indefinite"
-                                                 values="0;1;1;0;0" keyTimes="0;0.06;0.8;0.88;1"/>
-                                        <circle r="9" fill="#f25c2e" opacity="0.18"/>
-                                        <circle r="4.5" fill="#f25c2e" stroke="#fff" stroke-width="1.5"/>
+                                        <animateMotion dur="6s" begin="1.6s" repeatCount="indefinite" rotate="auto" calcMode="spline"
+                                                       keyPoints="0;1;1" keyTimes="0;0.8;1" keySplines="0.65 0 0.35 1;0 0 1 1"
+                                                       path="M 50 96 C 120 96 135 40 205 42 S 315 88 370 80"/>
+                                        <animate attributeName="opacity" dur="6s" begin="1.6s" repeatCount="indefinite"
+                                                 values="0;1;1;0;0" keyTimes="0;0.05;0.84;0.92;1"/>
+                                        <g transform="scale(1.4)">
+                                        {{-- Líneas de velocidad detrás --}}
+                                        <g stroke="#fff" stroke-linecap="round" stroke-width="1.2">
+                                            <line x1="-26" y1="-5" x2="-17" y2="-5" opacity="0.5">
+                                                <animate attributeName="x1" dur="0.5s" repeatCount="indefinite" values="-24;-30;-24"/>
+                                            </line>
+                                            <line x1="-29" y1="1" x2="-19" y2="1" opacity="0.35">
+                                                <animate attributeName="x1" dur="0.6s" repeatCount="indefinite" values="-27;-33;-27"/>
+                                            </line>
+                                        </g>
+                                        {{-- Cuerpo con un leve rebote, como sobre la calle --}}
+                                        <g>
+                                            <animateTransform attributeName="transform" type="translate" dur="0.42s" repeatCount="indefinite" values="0 0;0 -0.9;0 0"/>
+                                            <circle r="15" fill="#f25c2e" opacity="0.14"/>
+                                            {{-- Ruedas --}}
+                                            <circle cx="-8" cy="5" r="4" fill="#0a0a0b" stroke="#f4f4f5" stroke-width="1.6"/>
+                                            <circle cx="9" cy="5" r="4" fill="#0a0a0b" stroke="#f4f4f5" stroke-width="1.6"/>
+                                            {{-- Caja de domicilios --}}
+                                            <rect x="-14" y="-11" width="9" height="8" rx="1.5" fill="#f25c2e"/>
+                                            {{-- Chasis, asiento y manubrio --}}
+                                            <path d="M -8 5 L -4 0 L 4 0 L 9 5" stroke="#f25c2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M -6 -2 L 1 -2" stroke="#f4f4f5" stroke-width="2.6" stroke-linecap="round"/>
+                                            <path d="M 4 0 L 7 -8 L 10 -8" stroke="#f4f4f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                            {{-- Conductor --}}
+                                            <path d="M -2 -3 L 1 -9 L 6 -7" stroke="#d4d4d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <circle cx="1.5" cy="-12.5" r="2.8" fill="#f25c2e" stroke="#0a0a0b" stroke-width="0.8"/>
+                                        </g>
+                                        </g>
                                     </g>
                                 </svg>
-                                <span class="absolute top-1/2 right-[13%] -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-zinc-100 ring-4 ring-white/10"></span>
                             </div>
 
                             <div class="flex items-center justify-between pt-1">
