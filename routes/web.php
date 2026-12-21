@@ -118,6 +118,11 @@ Route::middleware(['auth', 'role.redirect'])->group(function () {
                 'ingresosHoy'  => \App\Models\Pedido::whereDate('created_at', $hoy)
                                     ->where('estado', 'entregado')->sum('total'),
             ];
+            // Para el mapa en vivo del hero.
+            $mapa = [
+                'domisDisponibles' => \App\Models\User::role('domiciliario')->where('disponible', true)->count(),
+                'pedidosEnCurso'   => \App\Models\Pedido::whereIn('estado', ['pendiente', 'confirmado', 'en_preparacion', 'en_camino'])->count(),
+            ];
             $actividadReciente = \App\Models\Pedido::with(['cliente', 'restaurante'])
                 ->latest()->limit(8)->get();
 
@@ -147,7 +152,7 @@ Route::middleware(['auth', 'role.redirect'])->group(function () {
                 ->limit(5)->get()
                 ->filter(fn ($r) => $r->entregados > 0)->values();
 
-            return view('admin.dashboard', compact('stats', 'actividadReciente', 'pedidosSemana', 'topRestaurantes'));
+            return view('admin.dashboard', compact('stats', 'mapa', 'actividadReciente', 'pedidosSemana', 'topRestaurantes'));
         })->name('dashboard');
 
         Route::get('/usuarios', [AdminUsuarioController::class, 'index'])->name('usuarios.index');

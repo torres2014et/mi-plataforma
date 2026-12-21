@@ -28,6 +28,64 @@
             <div class="hero-card relative overflow-hidden rounded-xl border border-white/[0.07]">
                 <div class="hero-bg absolute inset-0"></div>
 
+                {{-- Mapa de Ubaté en vivo: calles, la plaza con la catedral, un punto
+                     por negocio activo y motos recorriendo las calles (una por pedido
+                     en curso, hasta 4). Todo en SVG. --}}
+                <?php
+                    $calles = 'M0 40H400M0 100H400M0 160H400M0 220H400M60 0V260M140 0V260M220 0V260M300 0V260M370 0V260';
+                    $puntosRest = [[100,40],[220,70],[300,40],[60,130],[180,100],[260,160],[140,190],[340,130],[60,220],[220,220],[300,220],[100,160]];
+                    $nRest = min(count($puntosRest), $stats['restaurantes']);
+                    $rutas = [
+                        'M 100 40 H 140 V 100 H 220 V 160 H 300',
+                        'M 340 130 V 100 H 300 V 40 H 220 V 70',
+                        'M 60 220 H 140 V 160 H 220 V 220 H 300',
+                        'M 60 130 H 60 V 100 H 140 V 40 H 220',
+                    ];
+                    $nMotos = min(count($rutas), $mapa['pedidosEnCurso']);
+                ?>
+                <div class="admin-mapa absolute inset-y-0 right-0 w-1/2 hidden md:block pointer-events-none" aria-hidden="true">
+                    <svg class="w-full h-full" viewBox="0 -10 400 280" preserveAspectRatio="xMaxYMid meet" fill="none">
+                        {{-- Manzanas y calles --}}
+                        <path d="{{ $calles }}" stroke="#ffffff" stroke-opacity="0.06" stroke-width="10"/>
+                        <path d="{{ $calles }}" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" stroke-dasharray="3 6"/>
+
+                        {{-- Plaza central con la catedral --}}
+                        <g transform="translate(180 130)">
+                            <circle r="22" fill="#f25c2e" opacity="0.06"/>
+                            <circle class="mapa-onda" r="22" stroke="#f25c2e" stroke-opacity="0.35"/>
+                            <rect x="-16" y="-16" width="32" height="32" rx="3" fill="#18181b" stroke="#3f3f46"/>
+                            <path d="M -8 8 V -2 L -5 -6 L -2 -2 V 8 M 2 8 V -2 L 5 -6 L 8 -2 V 8 M -2 2 H 2 M -8 8 H 8" stroke="#d4d4d8" stroke-width="1.2" stroke-linejoin="round"/>
+                            <path d="M -5 -6 V -9 M 5 -6 V -9" stroke="#d4d4d8" stroke-width="1"/>
+                        </g>
+
+                        {{-- Negocios activos --}}
+                        @for($k = 0; $k < $nRest; $k++)
+                            <g transform="translate({{ $puntosRest[$k][0] }} {{ $puntosRest[$k][1] }})">
+                                <g class="mapa-pin" style="animation-delay:{{ 200 + $k * 60 }}ms">
+                                    <circle r="7" fill="#f25c2e" opacity="0.12"/>
+                                    <rect x="-3.5" y="-3.5" width="7" height="7" rx="1.5" fill="#f25c2e"/>
+                                </g>
+                            </g>
+                        @endfor
+
+                        {{-- Motos en camino --}}
+                        @for($k = 0; $k < $nMotos; $k++)
+                            <path d="{{ $rutas[$k] }}" stroke="#f25c2e" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="2 4"/>
+                            <g>
+                                <animateMotion dur="{{ [9, 11, 10, 12][$k] }}s" begin="{{ $k * 1.3 }}s" repeatCount="indefinite" calcMode="spline"
+                                               keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.55 1" path="{{ $rutas[$k] }}"/>
+                                <circle r="9" fill="#f25c2e" opacity="0.18"/>
+                                <circle r="4" fill="#f25c2e" stroke="#0a0a0b" stroke-width="1.5"/>
+                            </g>
+                        @endfor
+                    </svg>
+                    <div class="absolute bottom-4 right-5 flex flex-wrap justify-end gap-x-4 gap-y-1 text-[11px] text-zinc-400">
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-brand-500"></span>{{ $stats['restaurantes'] }} negocios</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-500"></span>{{ $mapa['pedidosEnCurso'] }} {{ $mapa['pedidosEnCurso'] === 1 ? 'pedido' : 'pedidos' }} en curso</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>{{ $mapa['domisDisponibles'] }} {{ $mapa['domisDisponibles'] === 1 ? 'domiciliario disponible' : 'domiciliarios disponibles' }}</span>
+                    </div>
+                </div>
+
 
                 <div class="relative z-10 p-8 sm:p-10 max-w-xl">
                     <span class="inline-flex items-center gap-2 text-xs font-medium text-zinc-300 bg-white/[0.04] border border-white/10 px-2.5 py-1 rounded-full">

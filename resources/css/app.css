@@ -67,6 +67,8 @@
     0%, 6%   { background: rgba(242, 92, 46, 0.12); }
     40%, 100% { background: transparent; }
 }
+@keyframes mapaPin { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes mapaOnda { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
 @keyframes pulsoX {
     from { transform: translateX(-160px); }
     to   { transform: translateX(110vw); }
@@ -949,6 +951,15 @@
     .panel-nuevo { grid-template-rows: 0fr; animation: panelNuevo 8s var(--ease-out) 1.8s infinite; }
     .panel-nuevo > div > div { background: transparent; animation: panelResalta 8s ease 1.8s infinite; }
 
+    /* ── Mapa en vivo del admin (admin/dashboard) ─────────────
+       Los negocios aparecen uno tras otro; la plaza late despacio. */
+    .admin-mapa {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+    }
+    .mapa-pin { transform-box: fill-box; transform-origin: center; opacity: 0; animation: mapaPin 450ms var(--ease-out) forwards; }
+    .mapa-onda { transform-box: fill-box; transform-origin: center; animation: mapaOnda 3s var(--ease-out) infinite; }
+
     .solo-quieto { display: none; }
     /* Con "reducir movimiento" (p. ej. Windows con los efectos de animación
        apagados) la portada NO queda quieta: el usuario pidió que el fondo se
@@ -964,6 +975,7 @@
         .hero-foto-img { animation-duration: 50s; }
         .calle-capa { animation-duration: calc(var(--t, 10s) * 1.8); }
         .vapor { animation-duration: 4.2s; }
+        .mapa-onda { animation-duration: 5s; }
         .comanda { animation-duration: 4.4s; }
         .pulso-x, .pulso-y { animation-duration: calc(var(--t, 7s) * 1.6); }
         .solo-movimiento { display: none; }
