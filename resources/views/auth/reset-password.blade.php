@@ -8,7 +8,7 @@
     </div>
 
     <x-auth-mensaje :texto="$errors->first('email')" tipo="error" class="mb-2" />
-    @if($errors->first('email') === 'This password reset token is invalid.')
+    @if(in_array($errors->first('email'), [__('passwords.token'), 'This password reset token is invalid.'], true))
         <p class="text-sm mb-5"><a href="{{ route('password.request') }}" class="font-semibold text-brand-400 hover:text-brand-300 transition-colors">Pedir un enlace nuevo →</a></p>
     @elseif($errors->has('email'))
         <div class="mb-3"></div>

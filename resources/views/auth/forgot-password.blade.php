@@ -1,5 +1,5 @@
 <x-guest-layout>
-    @php $enviado = session('status') === 'We have emailed your password reset link.'; @endphp
+    @php $enviado = in_array(session('status'), [__('passwords.sent'), 'We have emailed your password reset link.'], true); @endphp
 
     {{-- Encabezado --}}
     <div class="text-center mb-8">

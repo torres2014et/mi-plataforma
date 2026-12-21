@@ -75,7 +75,7 @@
                                     {{ $pedido->restaurante->nombre ?? 'Restaurante' }}
                                 </p>
                                 <p class="text-zinc-500 text-xs mt-0.5">
-                                    {{ $pedido->created_at->format('d M Y · H:i') }}
+                                    {{ $pedido->created_at->translatedFormat('d M Y · H:i') }}
                                     · {{ $pedido->items->count() }} {{ $pedido->items->count() === 1 ? 'producto' : 'productos' }}
                                 </p>
                                 @if($enCurso)

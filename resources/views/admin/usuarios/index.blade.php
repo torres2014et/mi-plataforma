@@ -104,7 +104,7 @@
                                     </td>
                                     <td class="px-5 py-4 text-zinc-400 hidden sm:table-cell">{{ $usuario->email }}</td>
                                     <td class="px-5 py-4 text-zinc-500 hidden md:table-cell">
-                                        {{ $usuario->created_at->format('d M Y') }}
+                                        {{ $usuario->created_at->translatedFormat('d M Y') }}
                                     </td>
                                     @if($rol === 'restaurante')
                                         <td class="px-5 py-4">

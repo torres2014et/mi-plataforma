@@ -263,7 +263,7 @@
                                         <span class="text-zinc-600 text-xs">·</span>
                                         <span class="text-zinc-400 text-sm truncate">{{ $pedido->cliente->name }}</span>
                                     </div>
-                                    <p class="text-zinc-600 text-xs mt-0.5">{{ $pedido->created_at->format('d M Y, H:i') }}</p>
+                                    <p class="text-zinc-600 text-xs mt-0.5">{{ $pedido->created_at->translatedFormat('d M Y, H:i') }}</p>
                                 </div>
                                 <span class="{{ $pedido->estadoBadgeClass() }}">{{ $pedido->estadoLabel() }}</span>
                                 <span class="font-bold text-zinc-300 text-sm shrink-0">
