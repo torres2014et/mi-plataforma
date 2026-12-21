@@ -752,7 +752,16 @@
     }
     .hero-luz.activa { opacity: 1; }
 
-    /* ── Fondo animado del hero ───────────────────────────── */
+    /* ── Fondo animado del hero (partials/fondo-animado) ──── */
+    /* Cuadrícula fina que se desvanece hacia abajo. */
+    .hero-grid {
+        background-image:
+            linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+        background-size: 64px 64px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+    }
     .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
     .aurora-luz {
         position: absolute;

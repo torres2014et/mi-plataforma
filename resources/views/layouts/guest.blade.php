@@ -73,13 +73,15 @@
     })();
 </script>
 
-<div class="min-h-screen flex">
+<div class="min-h-screen flex relative overflow-hidden bg-zinc-950" data-hero-luz>
+    @include('partials.fondo-animado')
+
 
     {{-- ── Panel izquierdo — Marca (diseño "Noche": foto en blanco y negro, sin brillos) ── --}}
-    <div class="hidden lg:flex lg:w-5/12 relative flex-col overflow-hidden border-r border-white/[0.07] bg-zinc-950">
+    <div class="hidden lg:flex lg:w-5/12 relative flex-col overflow-hidden border-r border-white/[0.07]">
         <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=80"
-             alt="" class="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.22]">
-        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-zinc-950/40"></div>
+             alt="" class="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.16]">
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/40 to-transparent"></div>
 
         <div class="relative z-10 flex flex-col justify-between h-full p-10">
             <a href="{{ route('welcome') }}" class="flex items-center gap-2.5">
@@ -117,8 +119,7 @@
     </div>
 
     {{-- ── Panel derecho — Formulario ─────────────────── --}}
-    <div class="flex-1 flex flex-col bg-zinc-950 relative overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-[420px] pointer-events-none" style="background:radial-gradient(600px 300px at 50% -80px, rgba(255,255,255,0.05), transparent 70%)"></div>
+    <div class="flex-1 flex flex-col relative overflow-hidden">
 
         <div class="lg:hidden relative z-10 flex items-center justify-between px-6 pt-6 pb-2 border-b border-white/[0.07]">
             <a href="{{ route('welcome') }}" class="flex items-center gap-2.5">

@@ -10,15 +10,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         html { scroll-behavior: smooth; }
-        /* Cuadrícula fina que se desvanece (fondo del hero, estilo Vercel). */
-        .hero-grid {
-            background-image:
-                linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-            background-size: 64px 64px;
-            mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-        }
     </style>
 </head>
 <body class="font-sans antialiased overflow-x-hidden">
@@ -57,24 +48,7 @@
      HERO
 ══════════════════════════════════════════════ --}}
 <section class="relative overflow-hidden bg-zinc-950" data-hero-luz>
-    {{-- Fondo animado: luces que flotan, rayos desde arriba, cuadrícula con destellos. --}}
-    <div class="aurora" aria-hidden="true">
-        <div class="aurora-rayos"></div>
-        <div class="aurora-luz aurora-luz-1"></div>
-        <div class="aurora-luz aurora-luz-2"></div>
-        <div class="aurora-luz aurora-luz-3"></div>
-    </div>
-    <div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-    <div class="pulsos" aria-hidden="true">
-        {{-- Cada destello va sobre una línea de la cuadrícula de 64px (top/left múltiplos de 64). --}}
-        @foreach([[128, 7, 0], [320, 9, 2.5], [512, 8, 5.2], [256, 11, 7.4]] as [$top, $t, $d])
-            <span class="pulso-x" style="top:{{ $top }}px;--t:{{ $t }}s;--d:{{ $d }}s"></span>
-        @endforeach
-        @foreach([[384, 6, 1.2], [832, 7.5, 3.8], [1152, 6.5, 6.1], [640, 8, 9]] as [$left, $t, $d])
-            <span class="pulso-y" style="left:{{ $left }}px;--t:{{ $t }}s;--d:{{ $d }}s"></span>
-        @endforeach
-    </div>
-    <div class="hero-luz absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    @include('partials.fondo-animado')
 
     <div class="relative max-w-6xl mx-auto px-6 pt-36 pb-20 lg:pt-44">
         <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
